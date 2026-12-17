@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'prozess-detox-v1';
+  const STORAGE_KEY = 'prozess-detox-v2';
 
   const FREQUENCIES = {
     taeglich: { label: 'Täglich', perYear: 220 },
@@ -17,8 +17,60 @@
   };
 
   const DEPARTMENTS = [
-    'Personal (HR)', 'Finanzen', 'Einkauf', 'IT', 'Vertrieb',
-    'Marketing', 'Produktion', 'Verwaltung',
+    'Audit', 'Tax', 'Consulting', 'Deal Advisory', 'Markets & Kommunikation',
+    'People (HR)', 'Finance', 'IT', 'Office Services',
+  ];
+
+  // Anonyme Avatare: Tier-Icon (Lucide) + Farbe. "art" = passende Form von „Anonym…“.
+  const ANIMALS = [
+    { key: 'panda', icon: 'panda', name: 'Panda', art: 'Anonymer' },
+    { key: 'hase', icon: 'rabbit', name: 'Hase', art: 'Anonymer' },
+    { key: 'eichhoernchen', icon: 'squirrel', name: 'Eichhörnchen', art: 'Anonymes' },
+    { key: 'schildkroete', icon: 'turtle', name: 'Schildkröte', art: 'Anonyme' },
+    { key: 'vogel', icon: 'bird', name: 'Vogel', art: 'Anonymer' },
+    { key: 'katze', icon: 'cat', name: 'Katze', art: 'Anonyme' },
+    { key: 'hund', icon: 'dog', name: 'Hund', art: 'Anonymer' },
+    { key: 'fisch', icon: 'fish', name: 'Fisch', art: 'Anonymer' },
+    { key: 'schnecke', icon: 'snail', name: 'Schnecke', art: 'Anonyme' },
+    { key: 'kaefer', icon: 'bug', name: 'Käfer', art: 'Anonymer' },
+  ];
+  const AVATAR_COLORS = ['#1e49e2', '#7213ea', '#00338d', '#00728f', '#a4127a', '#0f7b4f', '#8f5200', '#483698'];
+
+  // Forum-Reaktionen auf Kommentare
+  const REACTIONS = {
+    like: { label: 'Hilfreich', icon: 'thumbs-up' },
+    idea: { label: 'Gute Idee', icon: 'lightbulb' },
+    agree: { label: 'Geht mir auch so', icon: 'heart' },
+  };
+
+  /*
+   * Echte KPMG-Podcasts (Stand: Dezember 2026, Quelle: kpmg.com/de/de/medien/podcasts.html).
+   * Episoden-IDs stammen von den Spotify-Links auf der TMT-Talk-Seite.
+   */
+  const PODCASTS = [
+    {
+      id: 'tmt-talk',
+      short: 'TMT Talk',
+      title: 'TMT Talk – der Podcast für Entscheider:innen',
+      host: 'Katja Modder, Head of TMT bei KPMG in Deutschland',
+      description: 'Expert:innen aus Technologie, Medien und Telekommunikation diskutieren innovative Trends, technologische Entwicklungen und neue Marktanforderungen.',
+      page: 'https://kpmg.com/de/de/medien/podcasts/tmt-talk-podcast.html',
+      spotify: 'https://open.spotify.com/show/1h3m2941mU0VUSSpH48laL',
+      apple: 'https://podcasts.apple.com/us/podcast/kpmg-klardenker-on-air/id1477996467',
+      episodes: [
+        { title: 'Edge-Rechenzentren: Warum Nähe zum neuen Standortvorteil wird', date: '2026-11-23', spotifyId: '6vzeddE8gKHTUakWS1zA8M' },
+        { title: 'Vom Netzbetrieb zum Plattformgeschäft: Die Telekommunikationsbranche im Umbruch', date: '2026-08-04', spotifyId: '579jMcXMT5L15jHafC3ubi' },
+        { title: 'Chips im Wandel: Innovationen, Geopolitik und Zukunft der Halbleiterindustrie', date: '2026-07-07', spotifyId: '5pjw0vNtmimwXHwFsX4di3' },
+        { title: 'Resilient und nachhaltig durch KI: Einsichten vom osapiens Mitgründer', date: '2026-05-22', spotifyId: '6k9M2nwnvi6zV1jdzsY5yJ' },
+        { title: 'Aufmerksamkeit ist Macht: Wie Medienregulierung im Plattformzeitalter gelingen kann', date: '2026-04-14', spotifyId: '76goMqHlWn6J853B5djM14' },
+      ],
+    },
+    { id: 'vat-to-go', short: 'VAT to go', title: 'VAT to go', description: 'Aktuelle Themen rund um die Umsatzsteuer – kompakt und auf den Punkt.', page: 'https://kpmg.com/de/de/medien/podcasts/podcast-serie-vat-to-go.html', episodes: [] },
+    { id: 'gms-to-go', short: 'GMS to go', title: 'Global-Mobility-Podcast: GMS to go', description: 'Aktuelle Themen und Rechtslagen rund um internationale Personaleinsätze.', page: 'https://kpmg.com/de/de/medien/podcasts/podcast-gms-to-go.html', episodes: [] },
+    { id: 'international-business-talk', short: 'Int. Business', title: 'International Business Talk', description: 'Aktuelle wirtschaftliche und geopolitische Trends – meinungsstark, analytisch, präzise.', page: 'https://kpmg.com/de/de/medien/podcasts/international-business-talk-podcast.html', episodes: [] },
+    { id: 'geopolitical-insiders', short: 'Geopolitics', title: 'Meet the Geopolitical Insiders', description: 'Wie geopolitische Entwicklungen Wirtschaft und Unternehmen verändern.', page: 'https://kpmg.com/de/de/medien/podcasts/meet-the-geopolitical-insiders.html', episodes: [] },
+    { id: 'familienunternehmen', short: 'Familienunt.', title: 'Fokus Familienunternehmen', description: 'Praxisnahe Lösungen für Nachfolgeplanung und Wachstum.', page: 'https://kpmg.com/de/de/medien/podcasts/fokus-familienunternehmen.html', episodes: [] },
+    { id: 'on-air-tax', short: 'Tax on air', title: 'KPMG on air Tax – der Steuerpodcast', description: 'Klare Antworten und Erklärungen zu aktuellen Steuerthemen.', page: 'https://kpmg.com/de/de/medien/podcasts/kpmg-on-air-tax-der-steuer-podcast.html', episodes: [] },
   ];
 
   // Reihenfolge = Ablauf im Tool. "stage" = welcher der 4 Bereiche gerade dran ist.
@@ -60,16 +112,21 @@
   function step(label, role, minutes, marks) {
     return { id: uid(), label, role, minutes, marks: Object.assign(emptyMarks(), marks || {}), notes: [] };
   }
+  // Beispiel-Kommentar mit ein paar Reaktionen (Zahlen aus der Textlänge, damit sie stabil sind)
   function comment(text, days, author) {
-    return { id: uid(), author: author || 'Anonym', text, createdAt: daysAgo(days) };
+    const n = text.length;
+    return {
+      id: uid(), author: author || 'Anonym', animal: ANIMALS[n % ANIMALS.length].key, text, createdAt: daysAgo(days),
+      reactions: { like: n % 7, idea: n % 3, agree: n % 5 },
+    };
   }
 
-  // ---------- Beispieldaten (fiktive "Nordlicht GmbH") ----------
+  // ---------- Beispieldaten (ausgedacht, keine echten Personen) ----------
   function seed() {
     const reise = {
       id: uid(),
       title: 'Reisekostenabrechnung',
-      department: 'Finanzen',
+      department: 'Finance',
       description: 'Für jede Dienstreise muss ein Excel-Formular ausgefüllt, ausgedruckt, von zwei Führungskräften unterschrieben und per Hauspost an die Buchhaltung geschickt werden. Dort wird alles noch einmal abgetippt. Bis das Geld da ist, vergehen oft 6 Wochen.',
       frequency: 'monatlich',
       estimatedMinutes: 120,
@@ -80,7 +137,7 @@
       status: 'umsetzung',
       comments: [
         comment('Ich habe letztes Jahr eine Abrechnung dreimal ausdrucken müssen, weil eine Unterschrift fehlte.', 39),
-        comment('Bei uns im Vertrieb ist das jede Woche Thema.', 36),
+        comment('Bei uns im Consulting ist das jede Woche Thema.', 36),
       ],
       steps: [
         step('Belege sammeln und scannen', 'Mitarbeitende', 15),
@@ -93,7 +150,7 @@
         step('Rückfragen per E-Mail klären', 'Buchhaltung', 15, { engpass: 4 }),
       ],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Finanzen', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Finance', dueDate: '', updates: [] },
     };
     reise.steps[6].notes.push(comment('Das ERP hat eigentlich eine Import-Funktion – die nutzt nur niemand.', 30));
     const reiseA = {
@@ -134,18 +191,18 @@
     reise.proposals = [reiseA, reiseB];
     reise.impact = {
       chosenProposalId: reiseA.id,
-      owner: 'Finanzen',
+      owner: 'Finance',
       dueDate: '2027-03-31',
       updates: [
         { id: uid(), text: 'Vorschlag von der Geschäftsführung freigegeben.', status: 'priorisiert', createdAt: daysAgo(20) },
-        { id: uid(), text: 'Pilot mit dem Vertriebsteam gestartet. Erste 30 Abrechnungen laufen über die App.', status: 'umsetzung', createdAt: daysAgo(6) },
+        { id: uid(), text: 'Pilot mit einem Consulting-Team gestartet. Erste 30 Abrechnungen laufen über die App.', status: 'umsetzung', createdAt: daysAgo(6) },
       ],
     };
 
     const urlaub = {
       id: uid(),
       title: 'Urlaubsantrag auf Papier',
-      department: 'Personal (HR)',
+      department: 'People (HR)',
       description: 'Urlaub wird per Papierformular beantragt. Wie viele Tage man noch hat, muss man per E-Mail bei HR erfragen. HR trägt alles zusätzlich in eine Excel-Liste ein.',
       frequency: 'monatlich',
       estimatedMinutes: 35,
@@ -183,7 +240,7 @@
     urlaub.proposals = [urlaubA];
     urlaub.impact = {
       chosenProposalId: urlaubA.id,
-      owner: 'Personal (HR)',
+      owner: 'People (HR)',
       dueDate: '2026-11-30',
       updates: [
         { id: uid(), text: 'Freigegeben, Funktion im Portal war schon vorhanden.', status: 'priorisiert', createdAt: daysAgo(90) },
@@ -195,7 +252,7 @@
     const material = {
       id: uid(),
       title: 'Büromaterial unter 50 € bestellen',
-      department: 'Einkauf',
+      department: 'Office Services',
       description: 'Auch für Kleinstbeträge braucht man drei Vergleichsangebote und eine Bestellanforderung im System. Für einen Packen Post-its dauert das eine Woche.',
       frequency: 'woechentlich',
       estimatedMinutes: 45,
@@ -213,7 +270,7 @@
         step('Wareneingang buchen', 'Lager', 5, { doppelarbeit: 2 }),
       ],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Einkauf', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Office Services', dueDate: '', updates: [] },
     };
     material.proposals = [{
       id: uid(),
@@ -233,7 +290,7 @@
     const rechnung = {
       id: uid(),
       title: 'Rechnungsfreigabe',
-      department: 'Finanzen',
+      department: 'Finance',
       description: 'Eingangsrechnungen gehen per E-Mail im Kreis, weil unklar ist, wer freigeben darf. Skonto verfällt regelmäßig.',
       frequency: 'woechentlich',
       estimatedMinutes: 40,
@@ -251,7 +308,7 @@
         step('Rückmeldung per E-Mail', 'Fachabteilung', 5, { doppelarbeit: 3 }),
       ],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Finanzen', dueDate: '2027-02-28', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Finance', dueDate: '2027-02-28', updates: [] },
     };
     const rechnungA = {
       id: uid(),
@@ -298,7 +355,7 @@
     const raum = {
       id: uid(),
       title: 'Meetingraum buchen',
-      department: 'Verwaltung',
+      department: 'Office Services',
       description: 'Räume werden über eine Excel-Liste auf dem Laufwerk gebucht. Oft ist die Datei gesperrt oder Räume sind doppelt belegt.',
       frequency: 'taeglich',
       estimatedMinutes: 6,
@@ -310,13 +367,13 @@
       comments: [],
       steps: [],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Verwaltung', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Office Services', dueDate: '', updates: [] },
     };
 
     const report = {
       id: uid(),
-      title: 'Monatsreport im Vertrieb',
-      department: 'Vertrieb',
+      title: 'Monatsreport Business Development',
+      department: 'Markets & Kommunikation',
       description: 'Zahlen werden jeden Monat aus dem CRM in Excel kopiert und dann in eine PowerPoint übertragen. Dauert einen halben Tag.',
       frequency: 'monatlich',
       estimatedMinutes: 240,
@@ -328,14 +385,46 @@
       comments: [],
       steps: [],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Vertrieb', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Markets & Kommunikation', dueDate: '', updates: [] },
+    };
+
+    // Prozess, den Ophelia verbessern möchte. Die Schritte sind ANNAHMEN als Startpunkt
+    // für das Mapping – bitte mit echten Erfahrungen aus dem TMT-Talk-Team ersetzen.
+    const tmt = {
+      id: uid(),
+      title: 'Produktion einer TMT-Talk-Folge',
+      department: 'Markets & Kommunikation',
+      podcastId: 'tmt-talk',
+      description: 'Von der Themenidee bis zur veröffentlichten Folge vergehen viele Wochen. Gäste-Termine, Freigaben und die Abstimmung zwischen Fachbereich und Kommunikation laufen über viele E-Mails. (Beispielmeldung – Schritte sind Annahmen und sollen im Mapping gemeinsam geprüft werden.)',
+      frequency: 'monatlich',
+      estimatedMinutes: 600,
+      affected: 6,
+      author: 'Anonym',
+      animal: 'panda',
+      createdAt: daysAgo(2),
+      votes: 9,
+      status: 'analyse',
+      comments: [
+        comment('Die Freigabeschleife am Ende kostet oft mehr Zeit als die Aufnahme selbst.', 1),
+      ],
+      steps: [
+        step('Thema und Gast festlegen', 'TMT-Team', 60, { unklar: 2 }),
+        step('Gast anfragen und Termin finden', 'TMT-Team', 90, { wartezeit: 4 }),
+        step('Leitfaden und Fragen abstimmen', 'TMT-Team, Kommunikation', 120, { doppelarbeit: 3 }),
+        step('Aufnahme', 'Host & Gast', 60),
+        step('Schnitt und Shownotes', 'Produktion', 120),
+        step('Freigabe durch Gast, Fachbereich und Kommunikation', 'mehrere', 90, { wartezeit: 5, engpass: 3 }),
+        step('Veröffentlichung und Verbreitung', 'Kommunikation', 60),
+      ],
+      proposals: [],
+      impact: { chosenProposalId: null, owner: 'Markets & Kommunikation', dueDate: '', updates: [] },
     };
 
     return {
       version: 1,
       role: 'mitarbeitende',
       mine: { votes: {}, marks: {} },
-      processes: [reise, material, rechnung, it, raum, report, urlaub],
+      processes: [tmt, reise, material, rechnung, it, raum, report, urlaub],
     };
   }
 
@@ -436,8 +525,22 @@
     return result;
   }
 
+  // Kommentar überall finden (Meldungen, Schritt-Notizen, Vorschläge)
+  function findComment(state, id) {
+    for (const p of state.processes) {
+      const lists = [p.comments, ...p.steps.map((s) => s.notes), ...p.proposals.map((v) => v.comments)];
+      for (const list of lists) {
+        const c = list.find((x) => x.id === id);
+        if (c) return c;
+      }
+    }
+    return null;
+  }
+  const podcast = (id) => PODCASTS.find((x) => x.id === id) || null;
+
   window.PD = {
-    FREQUENCIES, DEPARTMENTS, STATUSES, MARK_TYPES, EFFORTS,
+    FREQUENCIES, DEPARTMENTS, STATUSES, MARK_TYPES, EFFORTS, ANIMALS, AVATAR_COLORS, REACTIONS, PODCASTS,
+    findComment, podcast,
     uid, emptyMarks, load, save, reset,
     status, sumMinutes, currentMinutes, hoursPerYear, savedHours,
     markTotal, hotspot, leadProposal, priorities,

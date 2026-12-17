@@ -1,0 +1,105 @@
+/* =========================================================
+   Design-Tokens – alle Farben, Schriften und Maße an EINER Stelle.
+   Farbwelt angelehnt an KPMG (Blau, Kobalt, Lila), seriös & klar.
+   Wer das Design anpassen will, ändert nur diese Datei.
+   ========================================================= */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---- Markenfarben ---- */
+  --c-blue: #00338d;        /* Hauptfarbe */
+  --c-cobalt: #1e49e2;      /* Akzent, Hover */
+  --c-dark: #0c233c;        /* Dunkle Flächen, Text */
+  --c-purple: #7213ea;      /* Hervorhebung: Process Report */
+  --c-pacific: #00b8f5;     /* nur dekorativ (zu hell für Text) */
+  --c-sky: #e6f0ff;         /* helle Blau-Fläche */
+  --c-lilac: #f1e8fe;       /* helle Lila-Fläche */
+
+  /* ---- Neutrale Farben ---- */
+  --c-white: #ffffff;
+  --c-bg: #f6f7fb;
+  --c-surface: #ffffff;
+  --c-subtle: #f0f2f8;
+  --c-border: #e1e5ee;
+  --c-border-strong: #c7cedd;
+  --c-text: #0c233c;
+  --c-muted: #55627a;
+
+  /* ---- Bedeutungen ---- */
+  --c-primary: var(--c-blue);
+  --c-primary-hover: var(--c-cobalt);
+  --c-accent: var(--c-purple);
+  --c-accent-hover: #5b0fc0;
+  --c-success: #0f7b4f;
+  --c-success-bg: #e6f6ee;
+  --c-warning: #8f5200;
+  --c-warning-bg: #fff4de;
+  --c-danger: #c8102e;
+  --c-danger-bg: #fdecef;
+
+  /* ---- Farbe je Bereich (Orientierung) ---- */
+  --m-overview: var(--c-blue);
+  --m-report: var(--c-purple);
+  --m-mapping: var(--c-cobalt);
+  --m-lab: #00728f;
+  --m-impact: var(--c-success);
+  --m-podcasts: #a4127a;
+
+  /* ---- Markierungen im Mapping ---- */
+  --mk-engpass: #c2410c;       --mk-engpass-bg: #fff1e8;
+  --mk-wartezeit: #8f5200;     --mk-wartezeit-bg: #fff4de;
+  --mk-doppelarbeit: #6d28d9;  --mk-doppelarbeit-bg: #f3edff;
+  --mk-unklar: #1e49e2;        --mk-unklar-bg: #e8eefd;
+  --mk-ueberfluessig: #c8102e; --mk-ueberfluessig-bg: #fdecef;
+
+  /* ---- Schrift ---- */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: clamp(1.9rem, 3.2vw, 2.7rem);
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 800;
+  --lh-tight: 1.2;
+  --lh-base: 1.55;
+
+  /* ---- Abstände ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* ---- Formen & Schatten ---- */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(12, 35, 60, 0.06);
+  --shadow: 0 1px 2px rgba(12, 35, 60, 0.05), 0 6px 20px rgba(12, 35, 60, 0.06);
+  --shadow-lg: 0 12px 40px rgba(12, 35, 60, 0.18);
+  --ring: 0 0 0 3px rgba(30, 73, 226, 0.25);
+
+  /* ---- Layout ---- */
+  --sidebar-w: 264px;
+  --sidebar-w-rail: 84px;
+  --topbar-h: 64px;
+  --content-max: 1180px;
+  --bottom-nav-h: 68px;
+}

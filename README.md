@@ -1,53 +1,77 @@
 # Prozess-Detox
 
-Prototyp eines Innovationswerkzeugs (HTW Master, Kurs „Das Neue & seine Feinde“).
+Prototyp eines Innovationswerkzeugs (HTW Berlin, Master, Kurs „Das Neue & seine Feinde“) –
+Konzept für den Einsatz bei KPMG. **Kein offizielles KPMG-Angebot.**
+
 Mitarbeitende melden umständliche Arbeitsabläufe – anonym –, machen sie gemeinsam sichtbar,
 entwickeln bessere Abläufe und verfolgen deren Umsetzung.
 
-## Die vier Bereiche
+**Online:** https://ophellliiia.github.io/Detox/
 
-| Nr. | Bereich | Was passiert dort |
-|---|---|---|
-| 01 | **Process Report** | Problematischen Prozess melden, Meldungen durchsuchen, „Betrifft mich auch“ abstimmen, kommentieren |
-| 02 | **Process Mapping** | Ist-Ablauf Schritt für Schritt erfassen; Schritte als Engpass, Wartezeit, Doppelarbeit, Unklar oder Überflüssig markieren; Hotspot erkennen |
-| 03 | **Process Lab** | Verbesserten Ablauf auf Basis des Ist-Ablaufs entwickeln, Live-Vorher/Nachher-Vergleich, Vorschläge unterstützen, diskutieren und weiterentwickeln |
-| 04 | **Impact Tracker** | Nachvollziehbares Prioritäten-Ranking, Umsetzungs-Board, Status und Verlauf pflegen (Ansicht „Verantwortliche“) |
+## Bereiche
 
-Alle Beiträge sind ohne Namen möglich und erscheinen dann als „Anonym“.
+| Bereich | Was passiert dort |
+|---|---|
+| **Übersicht** | Begrüßung, Kennzahlen, Erklärung der vier Werkzeuge, Roadmap des Innovationsprozesses, Neuigkeiten |
+| **Process Report** (hervorgehoben) | Forum der Meldungen: melden, zustimmen, anonym diskutieren, reagieren; optional mit KPMG-Podcast verknüpfen |
+| **Process Mapping** | Ist-Ablauf Schritt für Schritt; Schritte markieren (Engpass, Wartezeit, Doppelarbeit, Unklar, Überflüssig); Hotspot |
+| **Process Lab** | Verbesserten Ablauf entwickeln, Live-Vorher/Nachher-Vergleich, unterstützen, diskutieren, weiterentwickeln |
+| **Impact Tracker** | Prioritäten-Ranking mit nachvollziehbarem Score, Umsetzungs-Board, Verlauf; Pflege in der Ansicht „Verantwortliche“ |
+| **KPMG Podcasts** | Echte Podcast-Reihen von KPMG Deutschland, TMT Talk mit Folgen und Spotify-Player |
+| **Dexi** (unten rechts) | KI-Assistent als kleiner Otter – beantwortet Fragen zum Werkzeug und zu Prozessen |
 
 ## Starten
 
-**Online:** https://ophellliiia.github.io/Detox/
-
-**Lokal:** Ordner herunterladen und `index.html` im Browser öffnen. Es muss nichts installiert werden.
-
-Oben rechts lässt sich die Ansicht zwischen **Mitarbeitende** und **Verantwortliche** wechseln.
-Unten auf der Seite setzt „Demo-Daten zurücksetzen“ alles auf den Ausgangszustand.
+- **Online:** Link oben öffnen.
+- **Lokal:** Ordner herunterladen und `index.html` im Browser öffnen. Nichts zu installieren.
+- **Login (Demo):** jede gültige E-Mail + Passwort ab 6 Zeichen – oder „Als Gast ansehen“.
+  Es wird **nichts** gespeichert oder übertragen. Bitte keine echten Zugangsdaten eingeben.
 
 ## Wichtig zu wissen
 
-- **Daten:** Alles wird nur im `localStorage` des jeweiligen Browsers gespeichert. Es gibt keinen Server –
-  andere Personen sehen deine Einträge nicht.
-- **Beispieldaten:** Die Firma „Nordlicht GmbH“ und alle Meldungen sind ausgedacht.
-- **Anonymität** ist im Prototyp ein Versprechen der Oberfläche. Für einen echten Einsatz bräuchte es ein
-  Backend mit durchdachtem Datenschutzkonzept.
-- Bitte keine echten Personen- oder Firmendaten eintragen.
+- **Daten** liegen nur im `localStorage` des jeweiligen Browsers – andere sehen deine Einträge nicht.
+- **Anonymität:** Ohne Namen erscheint man mit einem zufälligen Tier-Avatar („Anonymer Panda“).
+  Im Prototyp ein Versprechen der Oberfläche; echter Einsatz braucht SSO + Backend mit Datenschutzkonzept.
+- **Beispieldaten** sind ausgedacht. Die Schritte des TMT-Talk-Prozesses sind **Annahmen** als Startpunkt.
+- **Podcasts:** Titel, Beschreibungen und Links stammen von kpmg.com (Stand Dezember 2026).
+  Der Spotify-Player lädt erst nach Klick auf „Play“ (datensparsam).
+- **KI-Assistent:** antwortet derzeit lokal mit festen Regeln (kostenlos). Die Anbindung an eine KI-API
+  ist in `js/assistant.js` vorbereitet (`AI_CONFIG`) – sie braucht einen eigenen Server (Proxy), damit der
+  API-Schlüssel nie im Browser oder im Repository landet. Kostenbremse: max. Anfragen pro Sitzung,
+  Monatslimit im Proxy; bei Ausfall antwortet Dexi lokal.
 
 ## Aufbau
 
 ```
-index.html        Seitengerüst, Navigation
-css/styles.css    Gestaltung (Weiß & Dunkelblau)
-js/data.js        Beispieldaten, Berechnungen (Zeitersparnis, Priorität), Speichern
-js/app.js         Seiten der vier Bereiche und Bedienung
-docs/             Brief und Skript für den Nutzertest
+index.html            Gerüst: Login-Bereich, Seitenleiste, Kopfzeile, mobile Leiste, Skripte
+css/tokens.css        ALLE Farben, Schriften, Abstände als CSS-Variablen (Design hier anpassen)
+css/base.css          Reset, Typografie, Barrierefreiheit
+css/layout.css        Login, Seitenleiste, Kopfzeile, responsives Verhalten
+css/components.css    Buttons, Karten, Chips, Avatare, Kommentare, Podcast-Karte, Dexi …
+css/views.css         Seiten-spezifische Gestaltung
+js/data.js            Beispieldaten, Podcasts, Berechnungen, Speichern
+js/ui.js              Wiederverwendbare Bausteine (Avatar, Reaktionen, Seitenkopf, Zeitstrahl …)
+js/auth.js            Login (Demo)
+js/views/*.js         Je eine Datei pro Bereich
+js/actions.js         Klicks und Formulare
+js/assistant.js       KI-Assistent Dexi (+ vorbereitete API-Anbindung)
+js/app.js             Router und Start
+fonts/                Schrift „Inter“ (SIL Open Font License), lokal eingebunden
+vendor/lucide.min.js  Icon-Set Lucide (ISC-Lizenz), lokal eingebunden
+docs/                 Brief und Skript für den Nutzertest
 ```
 
-Reines HTML, CSS und JavaScript – keine Frameworks, keine Abhängigkeiten, kein Build-Schritt.
+Reines HTML, CSS und JavaScript – kein Build-Schritt. Schrift und Icons liegen im Projekt,
+es werden keine externen Server aufgerufen (außer beim Abspielen eines Podcasts).
 
 ### Berechnungen
 
-- **Aufwand pro Jahr** = Minuten pro Durchlauf × Durchläufe pro Jahr × Anzahl Betroffene ÷ 60
-  (täglich = 220, wöchentlich = 48, monatlich = 12, quartalsweise = 4, jährlich = 1 Durchläufe)
-- **Priorität (0–100)** = Nutzen (max. 50, eingesparte Stunden relativ zur besten Idee)
-  \+ Zustimmung (max. 30, Stimmen relativ zum Spitzenreiter) + Aufwand (niedrig 20, mittel 12, hoch 5)
+- **Aufwand pro Jahr** = Minuten pro Durchlauf × Durchläufe pro Jahr × Betroffene ÷ 60
+  (täglich 220, wöchentlich 48, monatlich 12, quartalsweise 4, jährlich 1)
+- **Priorität (0–100)** = Nutzen (max. 50) + Zustimmung (max. 30) + Aufwand (niedrig 20, mittel 12, hoch 5)
+
+### Barrierefreiheit
+
+Tastaturbedienung mit sichtbarem Fokus, „Zum Inhalt springen“-Link, ARIA-Beschriftungen für
+Icon-Buttons und Avatare, Fehlermeldungen direkt am Feld, ausreichende Kontraste, reduzierte
+Animationen bei entsprechender Systemeinstellung.

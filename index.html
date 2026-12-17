@@ -5,49 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prozess-Detox</title>
   <meta name="description" content="Prozess-Detox: Umständliche Arbeitsabläufe anonym melden, gemeinsam verbessern und die Umsetzung verfolgen.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F2547'/%3E%3Cpath d='M8 21c4 0 4-10 8-10s4 10 8 10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta name="theme-color" content="#00338d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2300338d'/%3E%3Cpath d='M8 26c5 0 5.5-12 12-12s7 12 12 12' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Reihenfolge: Tokens zuerst, dann Grundlagen, Layout, Komponenten, Seiten -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
 </head>
 <body>
   <a class="skip-link" href="#app">Zum Inhalt springen</a>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#/" class="brand" aria-label="Prozess-Detox Startseite">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#ffffff" fill-opacity=".12"/>
-          <path d="M8 21c4 0 4-10 8-10s4 10 8 10" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>
-        <span>Prozess-Detox</span>
+  <!-- Login (wird von auth.js befüllt) -->
+  <div id="login-root" hidden></div>
+
+  <!-- Anwendung -->
+  <div class="shell" id="shell" hidden>
+
+    <!-- Menüband links (Desktop/Tablet) -->
+    <aside class="sidebar" aria-label="Seitenleiste">
+      <a href="#/" class="brand" aria-label="Prozess-Detox – zur Übersicht">
+        <span data-logo="light"></span>
+        <span class="brand-text">Prozess-Detox<small>Innovationswerkzeug</small></span>
       </a>
-      <nav class="nav" aria-label="Hauptnavigation">
-        <a href="#/report" data-nav="report"><span class="nav-nr">01</span>Process Report</a>
-        <a href="#/mapping" data-nav="mapping"><span class="nav-nr">02</span>Process Mapping</a>
-        <a href="#/lab" data-nav="lab"><span class="nav-nr">03</span>Process Lab</a>
-        <a href="#/impact" data-nav="impact"><span class="nav-nr">04</span>Impact Tracker</a>
+      <a href="#/report/neu" class="btn btn-accent sidebar-cta" aria-label="Prozess melden">
+        <i data-lucide="plus" aria-hidden="true"></i><span class="btn-label">Prozess melden</span>
+      </a>
+      <nav aria-label="Hauptnavigation">
+        <p class="nav-group-label">Werkzeug</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#/" data-nav="overview" title="Übersicht"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span class="nav-label">Übersicht</span></a></li>
+          <li><a class="nav-link nav-link--featured" href="#/report" data-nav="report" title="Process Report"><i data-lucide="megaphone" aria-hidden="true"></i><span class="nav-label">Process Report</span><span class="nav-tag">Start</span></a></li>
+          <li><a class="nav-link" href="#/mapping" data-nav="mapping" title="Process Mapping"><i data-lucide="workflow" aria-hidden="true"></i><span class="nav-label">Process Mapping</span></a></li>
+          <li><a class="nav-link" href="#/lab" data-nav="lab" title="Process Lab"><i data-lucide="flask-conical" aria-hidden="true"></i><span class="nav-label">Process Lab</span></a></li>
+          <li><a class="nav-link" href="#/impact" data-nav="impact" title="Impact Tracker"><i data-lucide="trending-up" aria-hidden="true"></i><span class="nav-label">Impact Tracker</span></a></li>
+        </ul>
+        <p class="nav-group-label" style="margin-top:20px">Wissen</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#/podcasts" data-nav="podcasts" title="KPMG Podcasts"><i data-lucide="podcast" aria-hidden="true"></i><span class="nav-label">KPMG Podcasts</span></a></li>
+        </ul>
       </nav>
-      <label class="role-switch">
-        <span>Ansicht</span>
-        <select id="role-select" aria-label="Ansicht wählen">
-          <option value="mitarbeitende">Mitarbeitende</option>
-          <option value="verantwortliche">Verantwortliche</option>
-        </select>
-      </label>
-    </div>
-  </header>
+      <div class="sidebar-foot"><i data-lucide="shield-check" aria-hidden="true"></i><span>Du bist anonym unterwegs. Beiträge zeigen nur deinen Tier-Avatar.</span></div>
+    </aside>
 
-  <main id="app" class="container" tabindex="-1"></main>
+    <div class="main-col">
+      <!-- Kopfzeile -->
+      <header class="topbar">
+        <a href="#/" class="brand topbar-brand" aria-label="Prozess-Detox – zur Übersicht"><span data-logo="dark"></span></a>
+        <div class="crumbs" aria-label="Aktuelle Seite"><span>Prozess-Detox</span><i data-lucide="chevron-right" aria-hidden="true"></i><strong id="crumb">Übersicht</strong></div>
+        <span class="spacer"></span>
+        <label class="role-switch">
+          <span>Ansicht</span>
+          <select id="role-select" aria-label="Ansicht wählen">
+            <option value="mitarbeitende">Mitarbeitende</option>
+            <option value="verantwortliche">Verantwortliche</option>
+          </select>
+        </label>
+        <div class="user-chip" id="user-chip"></div>
+        <button type="button" class="btn btn-ghost btn-icon" data-action="logout" aria-label="Abmelden" title="Abmelden"><i data-lucide="log-out" aria-hidden="true"></i></button>
+      </header>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p><strong>Prototyp.</strong> Alle Beiträge sind anonym möglich. Daten werden nur lokal in diesem Browser gespeichert. Die Beispielfirma „Nordlicht GmbH“ ist ausgedacht.</p>
-      <button class="btn btn-small btn-ghost" data-action="reset-demo">Demo-Daten zurücksetzen</button>
+      <main id="app" class="content" tabindex="-1"></main>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <p><strong>Prototyp · Studienprojekt (HTW Berlin)</strong> – Konzept für den Einsatz bei KPMG, kein offizielles KPMG-Angebot. Daten liegen nur lokal in diesem Browser; Beispielinhalte sind ausgedacht.</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="reset-demo"><i data-lucide="rotate-ccw" aria-hidden="true"></i>Demo-Daten zurücksetzen</button>
+        </div>
+      </footer>
     </div>
-  </footer>
+
+    <!-- Menüband unten (Handy) -->
+    <nav class="bottom-nav" aria-label="Hauptnavigation (mobil)">
+      <a href="#/" data-nav="overview"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Übersicht</a>
+      <a href="#/mapping" data-nav="mapping"><i data-lucide="workflow" aria-hidden="true"></i>Mapping</a>
+      <a href="#/report" data-nav="report" class="bn-featured"><span class="bn-bubble"><i data-lucide="megaphone" aria-hidden="true"></i></span>Report</a>
+      <a href="#/lab" data-nav="lab"><i data-lucide="flask-conical" aria-hidden="true"></i>Lab</a>
+      <a href="#/impact" data-nav="impact"><i data-lucide="trending-up" aria-hidden="true"></i>Impact</a>
+    </nav>
+  </div>
+
+  <!-- KI-Assistent Dexi -->
+  <div id="assistant-root" hidden></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- Icons (Lucide, lokal gespeichert – keine externen Aufrufe) -->
+  <script src="vendor/lucide.min.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/views/overview.js"></script>
+  <script src="js/views/report.js"></script>
+  <script src="js/views/mapping.js"></script>
+  <script src="js/views/lab.js"></script>
+  <script src="js/views/impact.js"></script>
+  <script src="js/views/podcasts.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/assistant.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
