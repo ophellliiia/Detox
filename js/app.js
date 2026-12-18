@@ -7,7 +7,7 @@
  *  - auth.js      Login-Bildschirm (Demo)
  *  - views/*.js   eine Datei pro Bereich
  *  - actions.js   Klicks und Formulare
- *  - assistant.js KI-Assistent „Dexi“
+ *  - assistant.js KI-Assistent
  *  - app.js       (diese Datei) Router: Adresse nach dem "#" → passende Seite
  */
 (function () {
@@ -20,6 +20,13 @@
   const app = {
     state: PD.load(),
     ui: { filters: { q: '', dept: '', status: '', sort: 'neu' }, selectedStep: null, draft: null },
+    // Prozesse im gewählten Fachbereich (oben in der Leiste; leer = alle)
+    inDept: (list) => (app.state.myDept ? list.filter((p) => p.department === app.state.myDept) : list),
+    // Anonyme Aktivität festhalten (Feed „Aktivität im Team“)
+    log(type, processId) {
+      app.state.activity.unshift({ id: PD.uid(), type, processId, mine: true, animal: (PD.auth.current() || {}).animal, createdAt: new Date().toISOString() });
+      app.state.activity.length = Math.min(app.state.activity.length, 60);
+    },
     find: (id) => app.state.processes.find((p) => p.id === id),
     isLead: () => app.state.role === 'verantwortliche',
     save() {
@@ -31,6 +38,7 @@
       app.state = PD.reset();
       ensureShape();
       app.ui = { filters: { q: '', dept: '', status: '', sort: 'neu' }, selectedStep: null, draft: null };
+      fillDeptSelect();
       app.save();
       if (location.hash && location.hash !== '#/') location.hash = '#/'; else render();
     },
@@ -48,6 +56,13 @@
     m.votes = m.votes || {};
     m.marks = m.marks || {};
     m.reactions = m.reactions || {};
+    m.reports = m.reports || [];
+    m.comments = m.comments || [];
+    m.proposals = m.proposals || [];
+    // früher: true = Zustimmung → jetzt 'up' / 'down'
+    Object.keys(m.votes).forEach((k) => { if (m.votes[k] === true && k.startsWith('p:')) m.votes[k] = 'up'; });
+    app.state.activity = app.state.activity || [];
+    if (app.state.myDept === undefined) app.state.myDept = '';
   }
   ensureShape();
 
@@ -67,6 +82,7 @@
         return V.lab.detail(id);
       case 'impact': return id ? V.impact.detail(id) : V.impact.list();
       case 'podcasts': return V.podcasts();
+      case 'meine': return V.mine();
       default: return PD.ui.notFound();
     }
   }
@@ -75,15 +91,16 @@
     const [mod, id, sub, subId] = route();
     const key = mod || 'overview';
 
-    // Navigation markieren (Seitenleiste + mobile Leiste)
+    // Navigation markieren (Roadmap-Navigation oben + mobile Leiste)
     document.querySelectorAll('[data-nav]').forEach((a) => {
       const on = a.dataset.nav === key;
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    const m = PD.ui.MODULES[key];
-    $('#crumb').textContent = m ? m.title : 'Seite';
     $('#role-select').value = app.state.role;
+    $('#dept-select').value = app.state.myDept;
+    const n = app.state.mine.reports.filter((rid) => app.find(rid)).length;
+    $('#mine-count').textContent = n || '';
 
     // Entwurf und Auswahl verwerfen, wenn man die jeweilige Seite verlässt
     if (!(mod === 'lab' && sub === 'neu')) app.ui.draft = null;
@@ -95,6 +112,18 @@
     const h1 = main.querySelector('h1');
     document.title = (mod && h1 ? h1.textContent.trim() + ' · ' : '') + 'Prozess-Detox';
   }
+
+  // ---------- Fachbereichs-Auswahl oben ----------
+  function fillDeptSelect() {
+    $('#dept-select').innerHTML = `<option value="">Alle Fachbereiche</option>` +
+      PD.DEPARTMENTS.map((d) => `<option value="${PD.ui.esc(d)}">${PD.ui.esc(d)}</option>`).join('');
+    $('#dept-select').value = app.state.myDept;
+  }
+  app.setDept = function (d) {
+    app.state.myDept = PD.DEPARTMENTS.includes(d) ? d : '';
+    app.ui.filters.dept = app.state.myDept;
+    app.commit();
+  };
 
   // ---------- Kopfzeile: anonymer Nutzer ----------
   function renderUser() {
@@ -127,6 +156,10 @@
       app.commit();
       PD.ui.toast(app.isLead() ? 'Ansicht: Verantwortliche – du kannst jetzt Status pflegen.' : 'Ansicht: Mitarbeitende', 'user-round-cog');
     });
+    $('#dept-select').addEventListener('change', (e) => {
+      app.setDept(e.target.value);
+      PD.ui.toast(app.state.myDept ? `Fachbereich: ${app.state.myDept}` : 'Alle Fachbereiche', 'building-2');
+    });
     window.addEventListener('hashchange', () => {
       if (!PD.auth.current()) return;
       render();
@@ -142,6 +175,8 @@
     $('#shell').hidden = false;
     document.querySelectorAll('[data-logo]').forEach((el) => { el.innerHTML = PD.logo(el.dataset.logo === 'dark'); });
     renderUser();
+    fillDeptSelect();
+    app.ui.filters.dept = app.state.myDept;
     render();
     if (!assistantMounted) { PD.assistant.mount($('#assistant-root')); assistantMounted = true; }
     $('#assistant-root').hidden = false;

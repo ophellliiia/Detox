@@ -74,10 +74,53 @@
       if (!target) return;
       const mine = S().mine.votes;
       if (mine[key]) { delete mine[key]; target.votes = Math.max(0, target.votes - 1); }
-      else { mine[key] = true; target.votes += 1; }
+      else { mine[key] = true; target.votes += 1; if (kind === 'v') A().log('support', findProposal(id).p.id); }
       A().save();
       el.outerHTML = PD.ui.voteBtn(key, target.votes, el.dataset.label); // nur den Knopf ersetzen
       PD.ui.hydrate();
+    },
+    // Daumen hoch / runter für einen Prozess (umschaltbar, eine Stimme pro Person)
+    thumb(el) {
+      const p = A().find(el.dataset.process);
+      if (!p) return;
+      const dir = el.dataset.dir;
+      const key = 'p:' + p.id;
+      const mine = S().mine.votes;
+      const prev = mine[key];
+      p.down = p.down || 0;
+      if (prev === 'up') p.votes = Math.max(0, p.votes - 1);
+      if (prev === 'down') p.down = Math.max(0, p.down - 1);
+      // eigene frühere Daumen-Aktivität zu diesem Prozess aus dem Feed nehmen
+      S().activity = S().activity.filter((x) => !(x.mine && x.processId === p.id && (x.type === 'up' || x.type === 'down')));
+      if (prev === dir) delete mine[key];
+      else {
+        mine[key] = dir;
+        if (dir === 'up') p.votes += 1; else p.down += 1;
+        A().log(dir, p.id);
+      }
+      A().save();
+      // alle Daumen-Gruppen dieses Prozesses auf der Seite aktualisieren
+      document.querySelectorAll(`.thumbs [data-process="${p.id}"][data-dir="up"]`).forEach((b) => {
+        const box = b.closest('.thumbs');
+        box.outerHTML = PD.ui.thumbs(p, box.classList.contains('thumbs--vertical'));
+      });
+      const mood = document.querySelector('.mood');
+      if (mood) mood.outerHTML = PD.ui.mood(p);
+      PD.ui.hydrate();
+      const again = document.querySelector(`.thumbs [data-process="${p.id}"][data-dir="${dir}"]`);
+      if (again) again.focus();
+    },
+    'set-dept'(el) {
+      A().setDept(el.dataset.dept);
+    },
+    // Textbaustein in die Problembeschreibung einfügen
+    'insert-prompt'(el) {
+      const ta = document.getElementById('r-desc');
+      if (!ta) return;
+      const add = el.dataset.text;
+      ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, '') + '\n' : '') + add;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
     },
     react(el) {
       const c = PD.findComment(S(), el.dataset.comment);
@@ -106,7 +149,7 @@
       const key = s.id + ':' + type;
       const mine = S().mine.marks;
       if (mine[key]) { delete mine[key]; s.marks[type] = Math.max(0, s.marks[type] - 1); }
-      else { mine[key] = true; s.marks[type] += 1; }
+      else { mine[key] = true; s.marks[type] += 1; A().log('mark', findStep(s.id).p.id); }
       A().commit();
       const again = document.querySelector(`[data-action="toggle-mark"][data-step="${s.id}"][data-type="${type}"]`);
       if (again) again.focus();
@@ -191,32 +234,42 @@
   const forms = {
     report(form, fd) {
       const data = {
-        title: text(fd, 'title'), department: text(fd, 'department'), description: text(fd, 'description'),
+        title: text(fd, 'title'), department: text(fd, 'department'), topic: text(fd, 'topic'),
+        problemType: text(fd, 'problemType'), pain: text(fd, 'pain'), description: text(fd, 'description'),
         frequency: text(fd, 'frequency'), minutes: intIn(fd.get('minutes'), 1, 10000), affected: intIn(fd.get('affected'), 1, 100000),
-        podcastId: text(fd, 'podcastId'),
+        refType: text(fd, 'refType'), podcastId: text(fd, 'podcastId'), refUrl: text(fd, 'refUrl').slice(0, 200),
       };
       const errors = {};
       if (data.title.length < 3) errors.title = 'Bitte gib dem Prozess einen Namen (mind. 3 Zeichen).';
-      if (!PD.DEPARTMENTS.includes(data.department)) errors.department = 'Bitte wähle einen Bereich.';
+      if (!PD.DEPARTMENTS.includes(data.department)) errors.department = 'Bitte wähle einen Fachbereich.';
+      else if (!PD.topicsFor(data.department).includes(data.topic)) errors.topic = 'Bitte wähle ein Themengebiet.';
+      if (!PD.PROBLEM_TYPES.includes(data.problemType)) errors.problemType = 'Bitte wähle die Art des Problems.';
+      if (!PD.PAINS.includes(data.pain)) errors.pain = 'Bitte wähle das größte Problem.';
       if (data.description.length < 10) errors.description = 'Beschreibe das Problem in ein, zwei Sätzen (mind. 10 Zeichen).';
       if (data.minutes === null) errors.minutes = 'Bitte eine ganze Zahl zwischen 1 und 10.000.';
       if (data.affected === null) errors.affected = 'Bitte eine ganze Zahl ab 1.';
       if (!PD.FREQUENCIES[data.frequency]) data.frequency = 'monatlich';
       if (!showErrors(form, errors)) return;
 
+      // Bezug nur bei Marketing Communications
+      let reference = null;
+      if (data.department === 'Marketing Communications' && PD.REFERENCES[data.refType]) {
+        reference = { type: data.refType, podcastId: PD.podcast(data.podcastId) ? data.podcastId : '', url: data.refUrl };
+      }
       const p = Object.assign({
-        id: PD.uid(), title: data.title, department: data.department, description: data.description,
-        podcastId: PD.podcast(data.podcastId) ? data.podcastId : null,
+        id: PD.uid(), title: data.title, department: data.department, topic: data.topic,
+        problemType: data.problemType, pain: data.pain, description: data.description, reference,
         frequency: data.frequency, estimatedMinutes: data.minutes, affected: data.affected,
-        createdAt: new Date().toISOString(), votes: 1, status: 'gemeldet',
+        createdAt: new Date().toISOString(), votes: 1, down: 0, status: 'gemeldet',
         comments: [], steps: [], proposals: [],
         impact: { chosenProposalId: null, owner: data.department, dueDate: '', updates: [] },
-      }, authorFields(fd.get('author')));
+      }, authorFields(''));
       S().processes.unshift(p);
-      S().mine.votes['p:' + p.id] = true;
+      S().mine.votes['p:' + p.id] = 'up';
+      S().mine.reports.unshift(p.id);
       A().save();
       location.hash = `#/report/${p.id}`;
-      PD.ui.toast('Danke! Deine Meldung ist eingegangen.', 'party-popper');
+      PD.ui.toast('Danke! Deine Meldung ist eingegangen – du findest sie unter „Meine Prozesse“.', 'party-popper');
     },
 
     comment(form, fd) {
@@ -225,6 +278,8 @@
       const [kind, id] = form.dataset.target.split(':');
       const target = kind === 'p' ? A().find(id) : kind === 'v' ? findProposal(id).v : findStep(id).s;
       if (!target) return;
+      const pid = kind === 'p' ? id : kind === 'v' ? findProposal(id).p.id : findStep(id).p.id;
+      if (!S().mine.comments.includes(pid)) S().mine.comments.push(pid);
       (kind === 's' ? target.notes : target.comments).push(Object.assign({
         id: PD.uid(), text: body.slice(0, 1000), createdAt: new Date().toISOString(), reactions: { like: 0, idea: 0, agree: 0 },
       }, authorFields(fd.get('author'))));
@@ -281,6 +336,7 @@
       }, authorFields(d.author));
       p.proposals.push(v);
       S().mine.votes['v:' + v.id] = true;
+      S().mine.proposals.push(p.id);
       if (PD.status(p.status).stage < 2) p.status = 'lab';
       A().ui.draft = null;
       A().save();
@@ -324,6 +380,20 @@
       ui.filters[el.dataset.filter] = el.value;
       const box = document.getElementById('report-results');
       if (box) { box.innerHTML = PD.views.report.results(); PD.ui.hydrate(); }
+      return true;
+    }
+    // Meldeformular: Fachbereich bestimmt Themengebiete und ob „Bezug“ angezeigt wird
+    if (el.id === 'r-dept') {
+      const topic = document.getElementById('r-topic');
+      topic.innerHTML = PD.views.report.topicOptions(el.value);
+      topic.disabled = !el.value;
+      document.getElementById('ref-section').innerHTML = PD.views.report.referenceSection(el.value);
+      PD.ui.hydrate();
+      return true;
+    }
+    if (el.hasAttribute('data-ref-select')) {
+      document.getElementById('ref-fields').innerHTML = PD.views.report.referenceFields(el.value);
+      PD.ui.hydrate();
       return true;
     }
     if (el.hasAttribute('data-podcast-select')) {

@@ -16,6 +16,7 @@
     lab: { title: 'Process Lab', icon: 'flask-conical', verb: 'Verbessern', milestone: 'Besserer Ablauf liegt vor' },
     impact: { title: 'Impact Tracker', icon: 'trending-up', verb: 'Umsetzen', milestone: 'Zeitersparnis erreicht' },
     podcasts: { title: 'KPMG Podcasts', icon: 'podcast' },
+    meine: { title: 'Meine Prozesse', icon: 'folder-heart' },
   };
   const FLOW = ['report', 'mapping', 'lab', 'impact'];
 
@@ -76,10 +77,18 @@
 
   // ---------- Chips ----------
   const statusChip = (id) => `<span class="chip chip-dot status-${id}">${esc(PD.status(id).label)}</span>`;
-  const deptChip = (d) => `<span class="chip chip-dept">${icon('building-2')}${esc(d)}</span>`;
+  const deptChip = (d) => `<span class="chip chip-dept">${icon((PD.DEPARTMENT_ICONS || {})[d] || 'building-2')}${esc(d)}</span>`;
+  const topicChip = (t) => (t ? `<span class="chip chip-topic">${icon('tag')}${esc(t)}</span>` : '');
+  const painChip = (t) => (t ? `<span class="chip chip-pain">${icon('triangle-alert')}${esc(t)}</span>` : '');
+  // Bezug zu einem KPMG-Kanal (Podcast, Website …)
+  function refChip(ref) {
+    if (!ref || !PD.REFERENCES[ref.type]) return '';
+    const r = PD.REFERENCES[ref.type];
+    const pod = ref.type === 'podcast' && PD.podcast(ref.podcastId);
+    return `<span class="chip chip-podcast">${icon(r.icon)}${esc(pod ? pod.short : r.label)}</span>`;
+  }
   const markChip = (type, count) => `<span class="chip mark-${type}" title="${esc(PD.MARK_TYPES[type].hint)}">${icon(MARK_ICONS[type])}${esc(PD.MARK_TYPES[type].label)}${count != null ? ` · ${count}` : ''}</span>`;
   const effortChip = (e) => `<span class="chip">${icon('gauge')}Aufwand: ${esc((PD.EFFORTS[e] || PD.EFFORTS.mittel).label)}</span>`;
-  const podcastChip = (id) => { const p = PD.podcast(id); return p ? `<span class="chip chip-podcast">${icon('podcast')}${esc(p.short)}</span>` : ''; };
   const MARK_ICONS = { engpass: 'traffic-cone', wartezeit: 'hourglass', doppelarbeit: 'copy', unklar: 'circle-help', ueberfluessig: 'ban' };
 
   // ---------- Abstimmen & Reaktionen ----------
@@ -95,6 +104,87 @@
       const n = (c.reactions && c.reactions[k]) || 0;
       return `<button type="button" class="reaction${on ? ' on' : ''}" data-action="react" data-comment="${c.id}" data-reaction="${k}" aria-pressed="${on}" aria-label="${esc(r.label)}: ${n}" title="${esc(r.label)}">${icon(r.icon)}<span>${n}</span></button>`;
     }).join('')}</div>`;
+  }
+
+  // ---------- Daumen hoch / runter für Prozesse ----------
+  // mine.votes['p:ID'] = 'up' | 'down'. Zeigt, wie Kolleg:innen den Prozess bewerten.
+  function thumbs(p, vertical) {
+    const my = PD.app.state.mine.votes['p:' + p.id];
+    const down = p.down || 0;
+    const btn = (dir, n, ico, label) => `<button type="button" class="thumb thumb-${dir}${my === dir ? ' on' : ''}" data-action="thumb" data-process="${p.id}" data-dir="${dir}"
+      aria-pressed="${my === dir}" aria-label="${label}: ${n}" title="${label}">${icon(ico)}<span>${n}</span></button>`;
+    return `<div class="thumbs${vertical ? ' thumbs--vertical' : ''}" role="group" aria-label="Bewertung">
+      ${btn('up', p.votes, 'thumbs-up', 'Betrifft mich auch')}${btn('down', down, 'thumbs-down', 'Sehe ich nicht so')}</div>`;
+  }
+  // Stimmungsbalken: Anteil Daumen hoch
+  function mood(p) {
+    const up = p.votes, down = p.down || 0, total = up + down;
+    const pct = total ? Math.round((up / total) * 100) : 0;
+    return `<div class="mood" aria-label="${pct} % Zustimmung bei ${total} Bewertungen">
+      <div class="mood-bar"><span style="width:${pct}%"></span></div>
+      <span class="small muted">${pct} % Zustimmung · ${total} ${total === 1 ? 'Bewertung' : 'Bewertungen'}</span></div>`;
+  }
+  // Wer hat mitgemacht? Kleine Avatar-Reihe (anonym)
+  function participants(p, max) {
+    const seen = new Map();
+    const add = (x) => { const a = animalOf(x); if (!isNamed(x) && !seen.has(a.key)) seen.set(a.key, x); };
+    add(p);
+    p.comments.forEach(add);
+    p.proposals.forEach((v) => { add(v); v.comments.forEach(add); });
+    (PD.app.state.activity || []).filter((a) => a.processId === p.id).forEach((a) => add({ animal: a.animal, author: 'Anonym' }));
+    const all = [...seen.values()];
+    const m = max || 5;
+    if (all.length < 2) return '';
+    return `<span class="avatar-stack" title="${all.length} Kolleg:innen beteiligt">${all.slice(0, m).map((x) => avatar(x, 'sm')).join('')}${all.length > m ? `<span class="more">+${all.length - m}</span>` : ''}<span class="small muted">${all.length} beteiligt</span></span>`;
+  }
+
+  // ---------- Aktivität im Team (anonymer Feed) ----------
+  const ACT = {
+    up: { ico: 'thumbs-up', text: 'gibt Daumen hoch für' },
+    down: { ico: 'thumbs-down', text: 'gibt Daumen runter für' },
+    mark: { ico: 'map-pin', text: 'markiert einen Hotspot bei' },
+    support: { ico: 'lightbulb', text: 'unterstützt einen Vorschlag zu' },
+    comment: { ico: 'message-circle', text: 'kommentiert' },
+    report: { ico: 'megaphone', text: 'meldet' },
+    proposal: { ico: 'flask-conical', text: 'schlägt eine Verbesserung vor für' },
+  };
+  function activityItems(ps, limit) {
+    const ids = new Set(ps.map((p) => p.id));
+    const items = (PD.app.state.activity || []).filter((a) => ids.has(a.processId)).map((a) => Object.assign({ author: 'Anonym' }, a));
+    ps.forEach((p) => {
+      items.push(Object.assign({}, p, { type: 'report', processId: p.id, id: 'r' + p.id }));
+      p.comments.forEach((c) => items.push(Object.assign({}, c, { type: 'comment', processId: p.id })));
+      p.proposals.forEach((v) => items.push(Object.assign({}, v, { type: 'proposal', processId: p.id })));
+    });
+    return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit || 8);
+  }
+  function activityFeed(ps, limit) {
+    const list = activityItems(ps, limit);
+    if (!list.length) return `<p class="muted small">Noch keine Aktivität in diesem Fachbereich.</p>`;
+    return `<ul class="activity">${list.map((a) => {
+      const p = PD.app.find(a.processId);
+      const t = ACT[a.type] || ACT.comment;
+      return `<li>${avatar(a, 'sm')}
+        <div><strong>${esc(displayName(a))}</strong> ${esc(t.text)} <a href="#/report/${p.id}">${esc(p.title)}</a>
+          <span class="when">${icon(t.ico)}${relDate(a.createdAt)}</span></div></li>`;
+    }).join('')}</ul>`;
+  }
+
+  // ---------- Legende: Was bedeuten die Status? ----------
+  function statusLegend(open) {
+    return `<details class="legend"${open ? ' open' : ''}>
+      <summary>${icon('info')}Legende: Was bedeuten die Status?</summary>
+      <ul class="legend-list">${PD.STATUSES.map((st) => `
+        <li><span class="chip chip-dot status-${st.id}">${esc(st.label)}</span>
+          <span>${esc(st.desc)} <em>${icon(st.icon)}${esc(st.area)}</em></span></li>`).join('')}
+      </ul></details>`;
+  }
+
+  // Hinweis auf aktiven Fachbereichs-Filter + Legende (oben auf den Listen-Seiten)
+  function listIntro() {
+    const d = PD.app.state.myDept;
+    return `${d ? `<div class="notice notice--filter">${icon('filter')}<p>Gefiltert nach <strong>${esc(d)}</strong>.</p>
+      <button type="button" class="btn btn-sm btn-secondary" data-action="set-dept" data-dept="">Alle Fachbereiche zeigen</button></div>` : ''}${statusLegend()}`;
   }
 
   // ---------- Forum-Thread mit Eingabefeld ----------
@@ -225,7 +315,8 @@
   PD.ui = {
     MODULES, FLOW, esc, fmt, hours, relDate, dateLabel, icon, hydrate,
     avatar, author, displayName, animalOf, me,
-    statusChip, deptChip, markChip, effortChip, podcastChip, MARK_ICONS,
+    statusChip, deptChip, topicChip, painChip, refChip, markChip, effortChip, MARK_ICONS,
+    thumbs, mood, participants, activityFeed, statusLegend, listIntro, isNamed,
     voteBtn, reactions, comments, pageHeader, sectionHead, empty, kpi, backLink, notFound, journey, podcastCard, toast,
   };
 })();

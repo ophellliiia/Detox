@@ -1,4 +1,4 @@
-/* Prozess-Detox – Startseite: Begrüßung, Funktionen, Roadmap, Neuigkeiten */
+/* Prozess-Detox – Startseite: Begrüßung, Fachbereichs-Filter, Team-Aktivität, Funktionen, Roadmap mit Legende */
 (function () {
   'use strict';
 
@@ -36,9 +36,22 @@
     }).join('')}</ol>`;
   }
 
+  // Fachbereiche als Filter-Chips (mit Anzahl Meldungen)
+  function deptChips() {
+    const { icon, esc } = PD.ui;
+    const all = PD.app.state.processes;
+    const cur = PD.app.state.myDept;
+    const chip = (d, label, n, ico) => `<button type="button" class="dept-chip${cur === d ? ' on' : ''}" data-action="set-dept" data-dept="${esc(d)}" aria-pressed="${cur === d}">
+      ${icon(ico)}${esc(label)}<span class="n">${n}</span></button>`;
+    return `<div class="dept-chips" role="group" aria-label="Nach Fachbereich anzeigen">
+      ${chip('', 'Alle', all.length, 'layout-grid')}
+      ${PD.DEPARTMENTS.map((d) => chip(d, d, all.filter((p) => p.department === d).length, PD.DEPARTMENT_ICONS[d] || 'building-2')).join('')}</div>`;
+  }
+
   PD.views.overview = function () {
-    const { icon, esc, hours, MODULES, kpi, sectionHead, author, statusChip, deptChip, me, displayName, podcastCard } = PD.ui;
-    const ps = PD.app.state.processes;
+    const { icon, esc, hours, MODULES, kpi, sectionHead, author, statusChip, deptChip, me, displayName, thumbs, activityFeed, statusLegend } = PD.ui;
+    const dept = PD.app.state.myDept;
+    const ps = PD.app.inDept(PD.app.state.processes);
     const lost = ps.reduce((s, p) => s + PD.hoursPerYear(p, PD.currentMinutes(p)), 0);
     const saved = ps.filter((p) => p.status === 'umgesetzt').reduce((s, p) => s + PD.savedHours(p, PD.leadProposal(p)), 0);
     const prios = PD.priorities(ps);
@@ -52,21 +65,42 @@
         <p class="lead">Prozess-Detox macht umständliche Abläufe sichtbar – und hilft euch, sie gemeinsam zu verbessern.</p>
         <div class="hero-actions">
           <a class="btn btn-accent btn-lg" href="#/report/neu">${icon('megaphone')}Prozess melden</a>
-          <a class="btn btn-outline-light btn-lg" href="#/report">${icon('messages-square')}Meldungen ansehen</a>
+          <a class="btn btn-outline-light btn-lg" href="#/meine">${icon('folder-heart')}Meine Prozesse</a>
         </div>
         <div class="hero-principles">
-          <span>${icon('shield-check')}100 % anonym möglich</span>
-          <span>${icon('users')}Abteilungsübergreifend</span>
+          <span>${icon('shield-check')}100 % anonym</span>
+          <span>${icon('users')}Fachbereichsübergreifend</span>
           <span>${icon('timer')}Ersparnis messbar</span>
         </div>
       </section>
 
-      <section class="section" aria-label="Kennzahlen">
-        <div class="kpis">
+      <section class="section" aria-labelledby="dept-title">
+        ${sectionHead({ title: dept ? `Dein Fachbereich: ${dept}` : 'Alle Fachbereiche', ico: 'building-2', sub: 'Wähle einen Fachbereich, um nur dessen Prozesse zu sehen. Die Auswahl gilt auch für die Meldungen.', bar: true, mod: 'overview' }).replace('<h2>', '<h2 id="dept-title">')}
+        ${deptChips()}
+        <div class="kpis" style="margin-top:16px">
           ${kpi({ ico: 'megaphone', value: ps.length, label: 'gemeldete Prozesse' })}
           ${kpi({ ico: 'clock', value: hours(lost), label: 'Aufwand pro Jahr sichtbar gemacht' })}
           ${kpi({ ico: 'lightbulb', value: ps.reduce((s, p) => s + p.proposals.length, 0), label: 'Verbesserungsvorschläge' })}
           ${kpi({ ico: 'trending-up', value: hours(saved), label: 'pro Jahr bereits eingespart', highlight: true })}
+        </div>
+      </section>
+
+      <section class="section grid grid-2">
+        <div class="card" data-mod="report">
+          ${sectionHead({ title: 'Aktivität im Team', ico: 'activity', sub: 'Was Kolleg:innen gerade tun – anonym.', mod: 'report' })}
+          ${activityFeed(ps, 7)}
+        </div>
+        <div class="card" data-mod="report">
+          ${sectionHead({ title: 'Neu im Forum', ico: 'messages-square', action: `<a class="small" href="#/report">Alle ansehen</a>`, mod: 'report' })}
+          ${recent.length ? `<ul class="thread">${recent.map((p) => `
+            <li class="mini-thread">
+              <div>
+                ${author(p)}
+                <a href="#/report/${p.id}" class="mini-title">${esc(p.title)}</a>
+                <div class="row" style="margin-top:6px">${deptChip(p.department)}${statusChip(p.status)}</div>
+              </div>
+              ${thumbs(p, true)}
+            </li>`).join('')}</ul>` : '<p class="muted">In diesem Fachbereich wurde noch nichts gemeldet.</p>'}
         </div>
       </section>
 
@@ -86,19 +120,10 @@
 
       <section class="section" aria-labelledby="road-title">
         ${sectionHead({ title: 'Roadmap: Vom Ärgernis zur Wirkung', ico: 'route', sub: 'Jeder gemeldete Prozess durchläuft diese Phasen. Farbig = dort sind gerade Prozesse unterwegs.', bar: true, mod: 'mapping' }).replace('<h2>', '<h2 id="road-title">')}
-        <div class="card">${roadmap(ps)}</div>
+        <div class="card">${roadmap(ps)}${statusLegend(true)}</div>
       </section>
 
-      <section class="section grid grid-2">
-        <div class="card" data-mod="report">
-          ${sectionHead({ title: 'Neu im Forum', ico: 'messages-square', action: `<a class="small" href="#/report">Alle ansehen</a>`, mod: 'report' })}
-          <ul class="thread">${recent.map((p) => `
-            <li class="stack" style="margin:0">
-              ${author(p)}
-              <a href="#/report/${p.id}" style="font-weight:700;color:var(--c-dark);text-decoration:none;display:block;margin-top:6px">${esc(p.title)}</a>
-              <div class="row" style="margin-top:6px">${deptChip(p.department)}${statusChip(p.status)}</div>
-            </li>`).join('<hr style="margin:0">')}</ul>
-        </div>
+      <section class="section">
         <div class="card" data-mod="impact">
           ${sectionHead({ title: 'Top-Prioritäten', ico: 'trophy', action: `<a class="small" href="#/impact">Impact Tracker</a>`, mod: 'impact' })}
           ${top.length ? `<ol class="thread" style="list-style:none">${top.map((p, i) => `
@@ -109,12 +134,6 @@
             </li>`).join('')}</ol>`
             : '<p class="muted">Sobald es Verbesserungsvorschläge gibt, erscheinen hier die wichtigsten.</p>'}
         </div>
-      </section>
-
-      <section class="section" aria-labelledby="pod-title">
-        ${sectionHead({ title: 'Im Fokus: TMT Talk', ico: 'podcast', sub: 'Den Produktionsprozess dieses Podcasts wollen wir gemeinsam verbessern.', bar: true, mod: 'podcasts',
-          action: `<a class="btn btn-secondary btn-sm" href="#/podcasts">${icon('library')}Alle Podcasts</a>` }).replace('<h2>', '<h2 id="pod-title">')}
-        ${podcastCard(PD.podcast('tmt-talk'), { episodes: 2 })}
       </section>`;
   };
 })();

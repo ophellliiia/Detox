@@ -1,10 +1,10 @@
 /*
- * Prozess-Detox – KI-Assistent „Dexi“ (Chat-Widget unten rechts).
+ * Prozess-Detox – KI-Assistent  (Chat-Widget unten rechts).
  *
  * ┌──────────────────────────────────────────────────────────────────────┐
  * │  KI-ANBINDUNG – VORBEREITET, ABER AUSGESCHALTET                      │
  * │                                                                      │
- * │  Aktuell antwortet Dexi lokal mit festen Regeln (kostenlos, offline).│
+ * │  Aktuell antwortet der Assistent lokal mit festen Regeln (offline). │
  * │  Für echte KI-Antworten:                                             │
  * │   1. Einen kleinen eigenen Server ("Proxy") bauen, der die KI-API    │
  * │      aufruft. Der API-Schlüssel liegt NUR dort – niemals hier im     │
@@ -12,7 +12,7 @@
  * │   2. Unten AI_CONFIG.enabled = true und endpoint setzen.             │
  * │   3. Der Proxy bekommt { question, history, context } als JSON und   │
  * │      antwortet mit { answer: "..." }.                                │
- * │  Fällt die KI aus oder ist das Limit erreicht, antwortet Dexi lokal. │
+ * │  Fällt die KI aus oder ist das Limit erreicht: lokale Antworten.   │
  * └──────────────────────────────────────────────────────────────────────┘
  */
 (function () {
@@ -32,20 +32,13 @@
   let requestsUsed = 0;
   const history = []; // { role: 'user' | 'assistant', text }
 
-  // ---------- Dexi als SVG (kleiner Otter) ----------
+  // ---------- Signet des Assistenten (schlicht, im Stil der App) ----------
   function pet(cls) {
-    return `<svg class="${cls || ''}" viewBox="0 0 64 64" role="img" aria-label="Dexi, der Detox-Otter">
-      <circle cx="14" cy="18" r="6.5" fill="#8a6548"/><circle cx="50" cy="18" r="6.5" fill="#8a6548"/>
-      <circle cx="14" cy="18" r="3.2" fill="#f3c6a6"/><circle cx="50" cy="18" r="3.2" fill="#f3c6a6"/>
-      <circle cx="32" cy="34" r="23" fill="#8a6548"/>
-      <ellipse cx="32" cy="42" rx="14.5" ry="10.5" fill="#f4e1cc"/>
-      <circle cx="23" cy="31" r="4.3" fill="#0c233c"/><circle cx="41" cy="31" r="4.3" fill="#0c233c"/>
-      <circle cx="24.6" cy="29.4" r="1.5" fill="#fff"/><circle cx="42.6" cy="29.4" r="1.5" fill="#fff"/>
-      <circle cx="16.5" cy="40" r="3.6" fill="#ff8fb1" opacity=".55"/><circle cx="47.5" cy="40" r="3.6" fill="#ff8fb1" opacity=".55"/>
-      <ellipse cx="32" cy="38" rx="3.8" ry="2.7" fill="#0c233c"/>
-      <path d="M28 42.5q4 3.8 8 0" stroke="#0c233c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M20 41h-7M20 44l-6 2M44 41h7M44 44l6 2" stroke="#6b4c35" stroke-width="1" stroke-linecap="round"/>
-      <path d="M23 53l9 3.5-9 3.5zM41 53l-9 3.5 9 3.5z" fill="#7213ea"/><circle cx="32" cy="56.5" r="2.4" fill="#5b0fc0"/>
+    return `<svg class="${cls || ''}" viewBox="0 0 40 40" role="img" aria-label="Detox-Assistent">
+      <defs><linearGradient id="ai-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00338d"/><stop offset="1" stop-color="#7213ea"/></linearGradient></defs>
+      <rect width="40" height="40" rx="12" fill="url(#ai-g)"/>
+      <path d="M20 9l2.6 6.9L29.5 18.5l-6.9 2.6L20 28l-2.6-6.9L10.5 18.5l6.9-2.6z" fill="#fff"/>
+      <circle cx="29" cy="29" r="2.6" fill="#00b8f5"/>
     </svg>`;
   }
 
@@ -78,9 +71,18 @@
     // 1) Frage nach einem konkreten Prozess?
     const hit = st.processes.find((p) => p.title.toLowerCase().split(/[\s-]+/).some((w) => w.length > 5 && t.includes(w)));
     if (/tmt|podcast/.test(t)) {
-      const tmt = st.processes.find((p) => p.podcastId === 'tmt-talk');
+      const tmt = st.processes.find((p) => p.reference && p.reference.podcastId === 'tmt-talk');
       return 'TMT Talk ist der KPMG-Podcast für Entscheider:innen aus Technologie, Medien und Telekommunikation (Host: Katja Modder).\n' +
         (tmt ? processSummary(tmt) + '\n' : '') + `Alle Folgen findest du unter ${link('#/podcasts', 'KPMG Podcasts')}.`;
+    }
+    if (/meine|eigene|eingereicht/.test(t)) {
+      return `Alles, was du eingereicht hast, findest du unter ${link('#/meine', 'Meine Prozesse')} – mit Status, Daumen und neuesten Updates.`;
+    }
+    if (/daumen|bewert|like/.test(t)) {
+      return 'Bei jeder Meldung kannst du Daumen hoch („betrifft mich auch“) oder Daumen runter geben. Daumen hoch zählen in die Priorisierung, Daumen runter ziehen ab.';
+    }
+    if (/fachbereich|abteilung|bereich/.test(t)) {
+      return 'Oben in der Leiste wählst du deinen Fachbereich. Dann zeigen Übersicht, Meldungen, Mapping, Lab und Impact nur dessen Prozesse.';
     }
     if (/anonym|datenschutz|name|sieht wer|wer sieht/.test(t)) {
       return 'Alles ist anonym möglich: Ohne Namen erscheinst du mit einem zufälligen Tier-Avatar (z. B. „Anonymer Panda“). ' +
@@ -88,17 +90,20 @@
     }
     if (hit) return processSummary(hit);
     if (/meld|report|einreich|problem/.test(t)) {
-      return `Einen Prozess meldest du in zwei Minuten: Titel, Abteilung, kurze Beschreibung, wie oft er vorkommt und wie lange er dauert. Optional kannst du einen KPMG-Podcast verknüpfen.\n→ ${link('#/report/neu', 'Jetzt Prozess melden')}`;
+      return `Einen Prozess meldest du in zwei Minuten: Titel, Fachbereich, Themengebiet, Art des Problems und größtes Problem auswählen, kurz beschreiben und Zeit schätzen. Bei Marketing Communications kannst du zusätzlich einen Kanal (z. B. Podcast oder Website) verknüpfen.\n→ ${link('#/report/neu', 'Jetzt Prozess melden')}`;
     }
     if (/mapping|kartier|schritt|markier|hotspot/.test(t)) {
       return `Im Process Mapping zerlegt ihr den Ablauf in Schritte und markiert Probleme: Engpass, Wartezeit, Doppelarbeit, Unklar oder Überflüssig. Der Schritt mit den meisten Markierungen wird als Hotspot angezeigt.\n→ ${link('#/mapping', 'Zum Mapping')}`;
+    }
+    if (/wie verbesser|methode|tipp/.test(t)) {
+      return `Gute Fragen für jeden Schritt: Können wir ihn weglassen? Zusammenlegen? Daten nur einmal erfassen? Digitalisieren oder automatisieren? Freigaben erst ab einer Schwelle? Im ${link('#/lab', 'Process Lab')} findest du dazu einen Werkzeugkasten mit Beispielen und einer Checkliste.`;
     }
     if (/lab|vorschlag|verbesser|idee/.test(t)) {
       return `Im Process Lab startest du mit einer Kopie des Ist-Ablaufs, streichst oder änderst Schritte – und siehst live, wie viele Stunden pro Jahr das spart. Andere können deinen Vorschlag unterstützen und weiterentwickeln.\n→ ${link('#/lab', 'Zum Lab')}`;
     }
     if (/priori|score|ranking|reihenfolge|impact|umsetz|status/.test(t)) {
       const top = topPriority();
-      return 'Der Score (0–100) setzt sich zusammen aus Nutzen (max. 50 Punkte, eingesparte Stunden), Zustimmung (max. 30, Stimmen) und Aufwand (max. 20, je niedriger desto mehr Punkte).' +
+      return 'Der Score (0–100) setzt sich zusammen aus Nutzen (max. 50 Punkte, eingesparte Stunden), Zustimmung (max. 30, Daumen hoch minus runter) und Aufwand (max. 20, je niedriger desto mehr Punkte).' +
         (top ? `\nAktuell auf Platz 1: „${PD.ui.esc(top.title)}“.` : '') + `\n→ ${link('#/impact', 'Zum Impact Tracker')}`;
     }
     if (/wie viel|wieviel|zahlen|statistik|stunden|gespart/.test(t)) {
@@ -107,12 +112,12 @@
       return `Bisher sind ${st.processes.length} Prozesse gemeldet. Sie kosten zusammen ca. ${hours(lost)} pro Jahr. Umgesetzte Ideen sparen bereits ca. ${hours(saved)} pro Jahr.`;
     }
     if (/wer bist|was bist|ki|künstlich|chatgpt|claude|api/.test(t)) {
-      return 'Ich bin Dexi, der Detox-Otter. Im Moment antworte ich mit festen Regeln (Demo-Modus). Die Anbindung an eine echte KI ist im Code vorbereitet – dafür braucht es noch einen eigenen Server mit API-Schlüssel.';
+      return 'Ich bin der Detox-Assistent. Im Moment antworte ich mit festen Regeln (Demo-Modus). Die Anbindung an eine echte KI ist im Code vorbereitet – dafür braucht es noch einen eigenen Server mit API-Schlüssel.';
     }
     if (/hallo|hi\b|hey|moin|servus|guten/.test(t)) {
-      return 'Hallo! Schön, dass du da bist. Frag mich zum Beispiel, wie du einen Prozess meldest, wie priorisiert wird oder wie es um den TMT-Talk-Prozess steht.';
+      return 'Hallo! Schön, dass du da bist. Frag mich zum Beispiel, wie du einen Prozess meldest, wie priorisiert wird oder wie du einen Ablauf verbessern kannst.';
     }
-    if (/danke/.test(t)) return 'Gern geschehen! 🦦';
+    if (/danke/.test(t)) return 'Gern geschehen!';
     return 'Da bin ich mir nicht sicher. Ich kann dir erklären, wie Melden, Mapping, Lab und Impact Tracker funktionieren, wie anonym alles ist oder wie es um einen bestimmten Prozess steht – nenn einfach seinen Namen.';
   }
 
@@ -148,25 +153,25 @@
   }
 
   // ---------- Oberfläche ----------
-  const SUGGESTIONS = ['Wie melde ich einen Prozess?', 'Ist das wirklich anonym?', 'Wie wird priorisiert?', 'Wie steht es um TMT Talk?'];
+  const SUGGESTIONS = ['Wie melde ich einen Prozess?', 'Ist das wirklich anonym?', 'Wie wird priorisiert?', 'Wie verbessere ich einen Ablauf?'];
 
   function mount(root) {
     const { icon, esc } = PD.ui;
     root.innerHTML = `
-      <button type="button" class="assistant-fab" id="dexi-fab" aria-expanded="false" aria-controls="dexi-panel" aria-label="KI-Assistent Dexi öffnen">
-        ${pet()}<span class="bubble" aria-hidden="true">Fragen? Ich helfe!</span>
+      <button type="button" class="assistant-fab" id="dexi-fab" aria-expanded="false" aria-controls="dexi-panel" aria-label="KI-Assistent öffnen">
+        ${pet()}<span class="fab-label">Fragen?<small>Assistent</small></span>
       </button>
       <section class="assistant-panel" id="dexi-panel" role="dialog" aria-modal="false" aria-labelledby="dexi-title" hidden>
         <header class="assistant-head">
           ${pet('pet')}
-          <div><strong id="dexi-title">Dexi · dein Detox-Assistent</strong>
+          <div><strong id="dexi-title">Detox-Assistent</strong>
             <span class="ai-badge">${icon('sparkles')}${AI_CONFIG.enabled ? 'KI aktiv' : 'Demo-Modus · KI vorbereitet'}</span></div>
           <button type="button" class="btn btn-ghost btn-icon" id="dexi-close" aria-label="Assistent schließen">${icon('x')}</button>
         </header>
         <div class="assistant-log" id="dexi-log" aria-live="polite"></div>
         <div class="assistant-suggest">${SUGGESTIONS.map((s) => `<button type="button" data-suggest="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         <form class="assistant-form" id="dexi-form">
-          <label class="sr-only" for="dexi-input">Frage an Dexi</label>
+          <label class="sr-only" for="dexi-input">Frage an den Assistenten</label>
           <input id="dexi-input" type="text" maxlength="${AI_CONFIG.maxQuestionLength}" placeholder="Frag mich etwas …" autocomplete="off">
           <button class="btn btn-primary btn-icon" type="submit" aria-label="Senden">${icon('send')}</button>
         </form>
@@ -188,9 +193,9 @@
     function open(state) {
       panel.hidden = !state;
       fab.setAttribute('aria-expanded', String(state));
-      fab.setAttribute('aria-label', state ? 'KI-Assistent Dexi schließen' : 'KI-Assistent Dexi öffnen');
+      fab.setAttribute('aria-label', state ? 'KI-Assistent schließen' : 'KI-Assistent öffnen');
       if (state) {
-        if (!log.children.length) add('bot', 'Hallo, ich bin Dexi! 🦦 Ich beantworte Fragen zu Prozess-Detox und zu gemeldeten Prozessen.');
+        if (!log.children.length) add('bot', 'Hallo! Ich bin der Detox-Assistent. Ich beantworte Fragen zu Prozess-Detox und zu gemeldeten Prozessen.');
         input.focus();
       } else {
         fab.focus();
@@ -201,7 +206,7 @@
       if (!q) return;
       add('user', esc(q));
       history.push({ role: 'user', text: q });
-      const typing = add('bot', 'Dexi denkt nach …');
+      const typing = add('bot', 'Einen Moment …');
       typing.classList.add('msg-typing');
       const remote = await askRemote(q);
       const answer = remote || answerLocally(q);

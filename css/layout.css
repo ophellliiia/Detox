@@ -1,5 +1,5 @@
 /* =========================================================
-   App-Gerüst: Login, Seitenleiste, Kopfzeile, mobile Navigation
+   App-Gerüst: Login, Kopfleiste, Roadmap-Navigation, mobile Navigation
    ========================================================= */
 
 /* ---------- Login ---------- */
@@ -28,56 +28,80 @@
 }
 
 /* ---------- Shell ---------- */
-.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
-.main-col { display: flex; flex-direction: column; min-width: 0; }
+.shell { min-height: 100vh; }
+.main-col { display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
 .content { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-8); flex: 1; }
 .content:focus { outline: none; }
+.appbar-inner { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--sp-5); display: flex; align-items: center; gap: var(--sp-3); }
 
-/* ---------- Seitenleiste (Menüband) ---------- */
-.sidebar {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  background: linear-gradient(180deg, var(--c-dark) 0%, #0b2a5c 100%);
-  color: #fff; display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-5) var(--sp-4);
-}
-.brand { display: flex; align-items: center; gap: var(--sp-3); color: #fff; text-decoration: none; font-weight: var(--fw-bold); font-size: var(--fs-lg); padding: 0 var(--sp-2); }
+/* ---------- Obere Leiste (dunkelblau) ---------- */
+.appbar { position: sticky; top: 0; z-index: 30; box-shadow: var(--shadow-sm); }
+.appbar-top { background: linear-gradient(90deg, var(--c-dark) 0%, var(--c-blue) 100%); color: #fff; }
+.appbar-top .appbar-inner { height: var(--topbar-h); }
+.brand { display: flex; align-items: center; gap: var(--sp-3); color: #fff; text-decoration: none; font-weight: var(--fw-bold); font-size: var(--fs-lg); }
 .brand:hover { color: #fff; }
 .brand-mark { width: 36px; height: 36px; flex: none; }
-.brand small { display: block; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: rgba(255, 255, 255, 0.6); letter-spacing: 0.02em; }
+.brand small { display: block; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: rgba(255, 255, 255, 0.65); letter-spacing: 0.02em; }
 
-.nav-group-label { font-size: 0.7rem; font-weight: var(--fw-bold); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); padding: 0 var(--sp-3); margin: 0 0 var(--sp-2); }
-.nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.nav-link {
-  display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-3); border-radius: var(--radius-sm);
-  color: rgba(255, 255, 255, 0.82); text-decoration: none; font-weight: var(--fw-medium); font-size: var(--fs-sm); position: relative;
-}
-.nav-link .lucide { width: 20px; height: 20px; }
-.nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-.nav-link.active { background: #fff; color: var(--c-blue); font-weight: var(--fw-semibold); }
-.nav-link.active::before { content: ""; position: absolute; left: -16px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c-pacific); }
+.top-select { display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: var(--radius-sm); padding: 0 4px 0 10px; }
+.top-select:hover { background: rgba(255, 255, 255, 0.16); }
+.top-select .lucide { width: 16px; height: 16px; color: var(--c-pacific); flex: none; }
+.top-select select { background: transparent; border: 0; color: #fff; font: inherit; font-size: var(--fs-sm); padding: 7px 4px; max-width: 220px; cursor: pointer; }
+.top-select select option { color: var(--c-dark); }
+.top-select:focus-within { outline: 3px solid var(--c-pacific); outline-offset: 1px; }
+.top-select select:focus-visible { outline: none; }
 
-/* Process Report ist der wichtigste Punkt: eigene Farbe */
-.nav-link--featured { background: rgba(114, 19, 234, 0.28); color: #fff; border: 1px solid rgba(180, 140, 255, 0.45); }
-.nav-link--featured:hover { background: rgba(114, 19, 234, 0.45); }
-.nav-link--featured.active { background: var(--c-purple); color: #fff; border-color: var(--c-purple); }
-.nav-tag { margin-left: auto; font-size: 0.66rem; font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.06em; background: #fff; color: var(--c-purple); padding: 2px 7px; border-radius: var(--radius-pill); }
-
-.sidebar-cta { width: 100%; }
-.sidebar-foot { margin-top: auto; display: flex; gap: var(--sp-2); align-items: flex-start; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.7); padding: var(--sp-3); border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.06); }
-.sidebar-foot .lucide { color: var(--c-pacific); width: 18px; height: 18px; }
-
-/* ---------- Kopfzeile ---------- */
-.topbar {
-  position: sticky; top: 0; z-index: 30; height: var(--topbar-h); background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--c-border); display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-5);
-}
-.topbar-brand { display: none; }
-.crumbs { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--c-muted); min-width: 0; }
-.crumbs strong { color: var(--c-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.role-switch { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--c-muted); }
-.role-switch select { padding: 6px 10px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); background: #fff; font-size: var(--fs-sm); }
-.user-chip { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-dark); }
+.user-chip { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: #fff; margin-left: var(--sp-2); }
 .user-chip span { line-height: 1.2; }
-.user-chip small { display: block; font-weight: var(--fw-regular); color: var(--c-muted); font-size: var(--fs-xs); }
+.user-chip small { display: block; font-weight: var(--fw-regular); color: rgba(255, 255, 255, 0.7); font-size: var(--fs-xs); }
+.btn-on-dark { color: #fff; background: transparent; border-color: transparent; }
+.btn-on-dark:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+/* ---------- Navigation als Roadmap ---------- */
+.roadnav { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-border); }
+.roadnav .appbar-inner { min-height: 72px; gap: var(--sp-4); }
+.roadnav a { text-decoration: none; }
+.roadnav-home, .roadnav-mine {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-sm);
+  color: var(--c-dark); font-weight: var(--fw-semibold); font-size: var(--fs-sm); white-space: nowrap; position: relative;
+}
+.roadnav-home .lucide, .roadnav-mine .lucide { width: 20px; height: 20px; color: var(--c-blue); }
+.roadnav-home:hover, .roadnav-mine:hover { background: var(--c-sky); color: var(--c-blue); }
+.roadnav-home.active, .roadnav-mine.active { background: var(--c-sky); color: var(--c-blue); box-shadow: inset 0 -3px 0 var(--c-blue); }
+.roadnav-mine .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--c-purple); color: #fff; font-size: 0.7rem; font-weight: var(--fw-bold); display: inline-grid; place-items: center; }
+.roadnav-mine .badge:empty { display: none; }
+
+/* Die vier Werkzeuge als verbundene Stationen */
+.roadnav-steps { list-style: none; margin: 0; padding: 0; display: flex; flex: 1; align-items: center; min-width: 0; }
+.roadnav-steps li { flex: 1 1 auto; display: flex; align-items: center; }
+.roadnav-steps li + li::before {
+  /* Verbindungslinie mit Pfeil zwischen den Stationen */
+  content: ""; flex: 1 1 12px; min-width: 10px; max-width: 40px; height: 2px; margin: 0 2px;
+  background: linear-gradient(90deg, var(--c-border) 0 70%, transparent 70%) 0 0 / 8px 2px repeat-x;
+  position: relative;
+}
+.roadnav-step {
+  --mod: var(--c-blue);
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md);
+  color: var(--c-dark); border: 1px solid transparent; transition: background 0.15s, border-color 0.15s;
+}
+.roadnav-node {
+  width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: #fff; color: var(--mod); border: 2px solid var(--mod);
+}
+.roadnav-node .lucide { width: 19px; height: 19px; }
+.roadnav-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.roadnav-text strong { font-size: var(--fs-sm); white-space: nowrap; }
+.roadnav-text small { font-size: var(--fs-xs); color: var(--c-muted); white-space: nowrap; }
+.roadnav-step:hover { background: color-mix(in srgb, var(--mod) 7%, #fff); border-color: color-mix(in srgb, var(--mod) 25%, #fff); }
+.roadnav-step.active { background: color-mix(in srgb, var(--mod) 10%, #fff); border-color: var(--mod); }
+.roadnav-step.active .roadnav-node { background: var(--mod); color: #fff; }
+.roadnav-step.active strong { color: var(--mod); }
+/* Process Report ist der wichtigste Punkt: eigene Farbe, gefüllter Kreis */
+.roadnav-step--featured .roadnav-node { background: var(--c-purple); color: #fff; border-color: var(--c-purple); box-shadow: 0 0 0 4px var(--c-lilac); }
+.roadnav-step--featured strong { color: var(--c-purple); }
+.roadnav-step--featured small { color: var(--c-purple); font-weight: var(--fw-semibold); }
+.top-cta { white-space: nowrap; }
 
 /* ---------- Fußzeile ---------- */
 .footer { border-top: 1px solid var(--c-border); background: var(--c-white); }
@@ -87,44 +111,51 @@
 /* ---------- Mobile Navigation unten ---------- */
 .bottom-nav { display: none; }
 
-/* Tablet: Seitenleiste wird zur schmalen Icon-Leiste */
-@media (max-width: 1100px) {
-  .shell { grid-template-columns: var(--sidebar-w-rail) minmax(0, 1fr); }
-  .sidebar { padding: var(--sp-4) var(--sp-2); align-items: center; }
-  .sidebar .brand-text, .nav-label, .nav-tag, .nav-group-label, .sidebar-foot span, .sidebar-cta .btn-label { display: none; }
-  .sidebar .brand { padding: 0; }
-  .nav-link { justify-content: center; padding: 12px; }
-  .nav-link.active::before { left: -8px; }
-  .sidebar-cta { width: auto; padding: 10px; }
-  .sidebar-foot { padding: var(--sp-2); }
-  /* Kopfzeile entlasten */
-  .crumbs > span, .crumbs > .lucide, .user-chip > span:not(.avatar), .role-switch > span { display: none; }
+/* Kleiner Desktop / Tablet quer: Untertitel weg, Knopf kompakter */
+@media (max-width: 1240px) {
+  .roadnav-text small, .roadnav-home span, .roadnav-mine span:not(.badge) { display: none; }
+  .roadnav-steps li + li::before { flex-basis: 16px; }
+  .roadnav-home, .roadnav-mine { padding: 10px; }
+}
+/* Tablet: nur Icons + Kurzname */
+@media (max-width: 1000px) {
+  .user-chip > span:not(.avatar), .brand-text small { display: none; }
+  .top-select select { max-width: 150px; }
+}
+@media (max-width: 860px) {
+  .roadnav-step { flex-direction: column; gap: 4px; padding: 6px 4px; text-align: center; }
+  .roadnav-text strong { font-size: 0.72rem; }
+  .roadnav .appbar-inner { padding: 0 var(--sp-3); gap: var(--sp-2); }
 }
 
-/* Handy: Leiste unten statt Seitenleiste */
+/* Handy: Roadmap-Navigation unten als Leiste */
 @media (max-width: 720px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { display: none; }
-  .topbar { padding: 0 var(--sp-4); gap: var(--sp-3); }
-  .topbar-brand { display: flex; }
-  .topbar-brand .brand-mark { width: 30px; height: 30px; }
-  .crumbs, .role-switch span, .user-chip > span:not(.avatar) { display: none; }
+  .roadnav { display: none; }
+  .appbar .top-cta { display: none; }
+  .appbar .brand { flex: none; }
+  .appbar .top-select { flex: 1 1 0; min-width: 0; padding-left: 6px; }
+  .appbar .spacer { display: none; }
+  .user-chip { margin-left: 0; }
+  .appbar .top-select select { max-width: none; width: 100%; }
+  .appbar-top .appbar-inner { padding: 0 var(--sp-4); gap: var(--sp-2); height: 58px; }
+  .brand-text { display: none; }
+  .top-select select { font-size: var(--fs-xs); }
   .content { padding: var(--sp-5) var(--sp-4) calc(var(--bottom-nav-h) + var(--sp-7)); }
   .footer { padding-bottom: var(--bottom-nav-h); }
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     height: var(--bottom-nav-h); background: #fff; border-top: 1px solid var(--c-border); box-shadow: 0 -4px 16px rgba(12, 35, 60, 0.06);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .bottom-nav a {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.68rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.66rem;
     color: var(--c-muted); text-decoration: none; font-weight: var(--fw-semibold);
   }
   .bottom-nav a .lucide { width: 22px; height: 22px; }
   .bottom-nav a.active { color: var(--c-blue); }
   .bottom-nav .bn-featured .bn-bubble {
-    width: 48px; height: 48px; border-radius: 50%; background: var(--c-purple); color: #fff; display: grid; place-items: center;
-    margin-top: -22px; box-shadow: 0 6px 16px rgba(114, 19, 234, 0.4); border: 3px solid #fff;
+    width: 46px; height: 46px; border-radius: 50%; background: var(--c-purple); color: #fff; display: grid; place-items: center;
+    margin-top: -20px; box-shadow: 0 6px 16px rgba(114, 19, 234, 0.4); border: 3px solid #fff;
   }
   .bottom-nav .bn-featured { color: var(--c-purple); }
 }

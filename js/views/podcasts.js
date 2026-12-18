@@ -8,7 +8,7 @@
   PD.views.podcasts = function () {
     const { icon, esc, pageHeader, podcastCard, sectionHead, statusChip } = PD.ui;
     const [tmt, ...others] = PD.PODCASTS;
-    const linked = PD.app.state.processes.filter((p) => p.podcastId);
+    const linked = PD.app.state.processes.filter((p) => p.reference && PD.podcast(p.reference.podcastId));
     return `
       ${pageHeader({ mod: 'podcasts', eyebrow: 'Wissen & Inspiration', title: 'KPMG Podcasts',
         lead: 'Die Podcast-Reihen von KPMG in Deutschland. Prozesse rund um ihre Produktion kannst du direkt im Process Report melden.',
@@ -18,7 +18,7 @@
         ${sectionHead({ title: 'Gemeldete Podcast-Prozesse', ico: 'link', mod: 'podcasts' })}
         <ul class="thread" style="list-style:none;margin:0">${linked.map((p) => `
           <li class="row"><a href="#/report/${p.id}" style="font-weight:700;color:var(--c-dark);text-decoration:none">${esc(p.title)}</a>
-            ${statusChip(p.status)}<span class="chip chip-podcast">${icon('podcast')}${esc(PD.podcast(p.podcastId).short)}</span>
+            ${statusChip(p.status)}<span class="chip chip-podcast">${icon('podcast')}${esc(PD.podcast(p.reference.podcastId).short)}</span>
             <span class="spacer"></span><a class="btn btn-secondary btn-sm" href="#/mapping/${p.id}">${icon('workflow')}Ablauf ansehen</a></li>`).join('')}</ul>
       </section>` : ''}
 

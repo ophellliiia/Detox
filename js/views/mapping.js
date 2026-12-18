@@ -1,4 +1,4 @@
-/* Prozess-Detox – 02 Process Mapping: Ist-Ablauf Schritt für Schritt, Problemstellen markieren */
+/* Prozess-Detox – Process Mapping: Ist-Ablauf Schritt für Schritt, Problemstellen markieren */
 (function () {
   'use strict';
 
@@ -12,10 +12,11 @@
 
   function list() {
     const { icon, esc, fmt, pageHeader, deptChip, statusChip } = PD.ui;
-    const ps = PD.app.state.processes.slice().sort((a, b) => PD.status(a.status).stage - PD.status(b.status).stage || b.votes - a.votes);
+    const ps = PD.app.inDept(PD.app.state.processes).slice().sort((a, b) => PD.status(a.status).stage - PD.status(b.status).stage || b.votes - a.votes);
     return `
-      ${pageHeader({ mod: 'mapping', eyebrow: 'Schritt 2', title: 'Process Mapping',
+      ${pageHeader({ mod: 'mapping', eyebrow: 'Kartieren', title: 'Process Mapping',
         lead: 'Wie läuft ein Prozess heute wirklich ab? Beschreibt ihn Schritt für Schritt und markiert, wo es hakt.' })}
+      ${PD.ui.listIntro()}
       <div class="grid grid-3" data-mod="mapping">${ps.map((p) => {
         const marks = p.steps.reduce((s, st) => s + PD.markTotal(st), 0);
         const hot = PD.hotspot(p);

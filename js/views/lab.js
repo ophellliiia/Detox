@@ -1,9 +1,81 @@
-/* Prozess-Detox – 03 Process Lab: Vorschläge entwickeln, vergleichen, diskutieren */
+/* Prozess-Detox – Process Lab: Vorschläge entwickeln, vergleichen, diskutieren */
 (function () {
   'use strict';
 
   const PD = window.PD;
   PD.views = PD.views || {};
+
+  // =========================================================
+  // Hilfestellung: Werkzeugkasten zur Prozessverbesserung
+  // =========================================================
+  const METHODS = {
+    streichen: { ico: 'scissors', title: 'Weglassen', q: 'Was passiert, wenn wir diesen Schritt einfach nicht mehr machen?', ex: 'Ausdruck zur Ablage entfällt, weil alles im System liegt.' },
+    zusammen: { ico: 'merge', title: 'Zusammenlegen', q: 'Können zwei Schritte in einem Durchgang erledigt werden?', ex: 'Prüfung und Freigabe in einem Termin statt zwei Runden.' },
+    einmal: { ico: 'database', title: 'Einmal erfassen', q: 'Werden dieselben Daten mehrfach eingetippt?', ex: 'Daten aus dem CRM direkt in den Report übernehmen.' },
+    digital: { ico: 'monitor-smartphone', title: 'Digitalisieren', q: 'Gibt es noch Papier, PDFs zum Ausdrucken oder E-Mail-Pingpong?', ex: 'Formular im Portal statt Word-Vorlage per Mail.' },
+    automatisieren: { ico: 'bot', title: 'Automatisieren', q: 'Welcher Schritt läuft immer gleich ab und könnte ein Tool übernehmen?', ex: 'Automatische Erinnerung oder Weiterleitung (z. B. mit Microsoft 365).' },
+    schwelle: { ico: 'scale', title: 'Freigaben nach Schwelle', q: 'Braucht wirklich alles eine Freigabe – oder erst ab einem Betrag / Risiko?', ex: 'Bis 500 € gibt das Team selbst frei.' },
+    parallel: { ico: 'git-fork', title: 'Parallel statt nacheinander', q: 'Müssen die Schritte wirklich aufeinander warten?', ex: 'Fachbereich und Kommunikation prüfen gleichzeitig.' },
+    selfservice: { ico: 'mouse-pointer-click', title: 'Self-Service', q: 'Können Betroffene etwas selbst erledigen, statt jemanden zu fragen?', ex: 'Gäste buchen ihren Aufnahmetermin selbst über einen Link.' },
+    zustaendig: { ico: 'user-check', title: 'Klare Zuständigkeit', q: 'Weiß jede:r, wer was entscheidet und wer nur informiert wird?', ex: 'Eine verantwortliche Person pro Schritt (RACI).' },
+    vorlage: { ico: 'clipboard-list', title: 'Vorlagen & Checklisten', q: 'Fehlt eine Anleitung, sodass jede:r es anders macht?', ex: 'Standard-Vorlage für Leitfaden und Shownotes.' },
+  };
+  // Welche Methoden passen zu welchem markierten Problem?
+  const FOR_MARK = {
+    engpass: ['parallel', 'schwelle', 'zustaendig'],
+    wartezeit: ['schwelle', 'selfservice', 'automatisieren'],
+    doppelarbeit: ['einmal', 'automatisieren', 'digital'],
+    unklar: ['zustaendig', 'vorlage'],
+    ueberfluessig: ['streichen', 'zusammen'],
+  };
+  const CHECKLIST = [
+    { ico: 'users', text: 'Alle Beteiligten gefragt – auch die, die am Ende des Ablaufs stehen?' },
+    { ico: 'lock', text: 'Datenschutz und Vertraulichkeit (z. B. Mandantendaten) beachtet?' },
+    { ico: 'shield-check', text: 'Pflichten bleiben erfüllt (Compliance, Unabhängigkeit, Vier-Augen-Prinzip, wo vorgeschrieben)?' },
+    { ico: 'box', text: 'Vorhandene Tools genutzt, bevor ein neues eingeführt wird?' },
+    { ico: 'flag', text: 'Klein starten: Pilot in einem Team, dann ausrollen?' },
+    { ico: 'ruler', text: 'Woran messen wir, dass es besser ist (Minuten, Durchlaufzeit, Fehler)?' },
+  ];
+  // Häufigste Markierungen eines Prozesses → empfohlene Methoden
+  function recommended(p) {
+    const totals = {};
+    p.steps.forEach((st) => Object.entries(st.marks || {}).forEach(([k, n]) => { totals[k] = (totals[k] || 0) + n; }));
+    const top = Object.entries(totals).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
+    const keys = [...new Set(top.flatMap((k) => FOR_MARK[k]))].slice(0, 4);
+    return { marks: top, keys: keys.length ? keys : ['streichen', 'einmal', 'digital', 'schwelle'] };
+  }
+  const methodCard = (k, hot) => {
+    const { icon, esc } = PD.ui;
+    const m = METHODS[k];
+    return `<div class="method${hot ? ' method--hot' : ''}"><span class="method-icon" aria-hidden="true">${icon(m.ico)}</span>
+      <div><strong>${esc(m.title)}</strong><p>${esc(m.q)}</p><small>${icon('corner-down-right')}${esc(m.ex)}</small></div></div>`;
+  };
+  // Großer Hilfe-Bereich (Lab-Detailseite)
+  function labHelp(p) {
+    const { icon, esc, markChip } = PD.ui;
+    const rec = recommended(p);
+    const others = Object.keys(METHODS).filter((k) => !rec.keys.includes(k));
+    return `<section class="section card lab-help" data-mod="lab" aria-labelledby="help-title">
+      <div class="section-head"><div><h2 id="help-title">${icon('wrench')}Werkzeugkasten: So verbesserst du den Ablauf</h2>
+        <p class="sub">Geh die Fragen durch – meist steckt in einer davon die beste Idee.</p></div></div>
+      <h3 class="small-head">${icon('target')}Empfohlen für diesen Prozess
+        ${rec.marks.length ? `<span class="row" style="display:inline-flex;margin-left:8px">${rec.marks.map((k) => markChip(k)).join('')}</span>` : '<span class="muted small" style="font-weight:400"> (allgemein – noch keine Markierungen im Mapping)</span>'}</h3>
+      <div class="methods">${rec.keys.map((k) => methodCard(k, true)).join('')}</div>
+      <details class="more-methods"><summary>${icon('plus')}Weitere ${others.length} Methoden anzeigen</summary>
+        <div class="methods">${others.map((k) => methodCard(k)).join('')}</div></details>
+      <h3 class="small-head" style="margin-top:20px">${icon('list-checks')}Daran solltest du denken</h3>
+      <ul class="checklist">${CHECKLIST.map((c) => `<li>${icon(c.ico)}<span>${esc(c.text)}</span></li>`).join('')}</ul>
+    </section>`;
+  }
+  // Kompakte Version für den Editor
+  function labHelpCompact(p) {
+    const { icon, esc } = PD.ui;
+    const rec = recommended(p);
+    return `<h3 class="card-title" style="margin-top:16px">${icon('wrench')}Passende Methoden</h3>
+      <ul class="tips tips--methods">${rec.keys.map((k) => `<li><strong>${esc(METHODS[k].title)}:</strong> ${esc(METHODS[k].q)}</li>`).join('')}</ul>
+      <h3 class="card-title" style="margin-top:16px">${icon('list-checks')}Daran denken</h3>
+      <ul class="tips">${CHECKLIST.slice(0, 4).map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul>`;
+  }
 
   function miniFlow(steps) {
     const { icon, esc } = PD.ui;
@@ -14,10 +86,17 @@
 
   function list() {
     const { icon, esc, fmt, hours, pageHeader, deptChip, statusChip } = PD.ui;
-    const ps = PD.app.state.processes.slice().sort((a, b) => (b.status === 'lab') - (a.status === 'lab') || PD.status(a.status).stage - PD.status(b.status).stage);
+    const ps = PD.app.inDept(PD.app.state.processes).slice().sort((a, b) => (b.status === 'lab') - (a.status === 'lab') || PD.status(a.status).stage - PD.status(b.status).stage);
     return `
-      ${pageHeader({ mod: 'lab', eyebrow: 'Schritt 3', title: 'Process Lab',
+      ${pageHeader({ mod: 'lab', eyebrow: 'Verbessern', title: 'Process Lab',
         lead: 'Nimm den Ist-Ablauf als Startpunkt: streichen, zusammenlegen, digitalisieren. Der Vergleich zeigt sofort die gesparte Zeit.' })}
+      <ol class="how-steps" data-mod="lab">
+        <li>${icon('route')}<div><strong>Ist-Ablauf ansehen</strong><span>Wo sind die roten Hotspots?</span></div></li>
+        <li>${icon('wrench')}<div><strong>Methode wählen</strong><span>Weglassen, zusammenlegen, digitalisieren …</span></div></li>
+        <li>${icon('pencil-ruler')}<div><strong>Neuen Ablauf bauen</strong><span>Schritte ändern, Minuten schätzen</span></div></li>
+        <li>${icon('users')}<div><strong>Unterstützung holen</strong><span>Andere stimmen zu und diskutieren</span></div></li>
+      </ol>
+      ${PD.ui.listIntro()}
       <div class="grid grid-3" data-mod="lab">${ps.map((p) => {
         const lead = PD.leadProposal(p);
         return `<a class="card card--interactive stack" href="#/lab/${p.id}">
@@ -52,6 +131,8 @@
         ${miniFlow(p.steps)}
         <p class="muted small" style="margin:12px 0 0">${fmt(PD.currentMinutes(p))} Min. pro Durchlauf · ≈ ${hours(PD.hoursPerYear(p, PD.currentMinutes(p)))} pro Jahr. Rot = häufig als Problem markiert.</p>
       </section>
+
+      ${labHelp(p)}
 
       <section class="section" data-mod="lab">
         <div class="section-head section-head--bar"><div><h2>${icon('lightbulb')}Verbesserungsvorschläge <span class="chip">${p.proposals.length}</span></h2></div></div>
@@ -218,8 +299,7 @@
             <h3 class="card-title">${icon('flame')}Wo hakt es heute?</h3>
             ${hot.length ? `<ul class="thread" style="list-style:none;margin:0">${hot.map((s) => `<li><strong class="small">${esc(s.label)}</strong><div class="row" style="margin-top:4px">${PD.views.mapping.stepMarks(s)}</div></li>`).join('')}</ul>`
               : '<p class="muted small">Noch keine Markierungen im Mapping.</p>'}
-            <h3 class="card-title" style="margin-top:16px">${icon('sparkles')}Ideen-Anstöße</h3>
-            <ul class="tips"><li>Schritt ganz streichen?</li><li>Zwei Schritte zusammenlegen?</li><li>Papier → digital?</li><li>Weniger Freigaben, z. B. erst ab Betrag X?</li><li>Daten nur einmal erfassen?</li></ul>
+            ${labHelpCompact(p)}
           </div>
         </aside>
       </div>`;

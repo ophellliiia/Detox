@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'prozess-detox-v2';
+  const STORAGE_KEY = 'prozess-detox-v3';
 
   const FREQUENCIES = {
     taeglich: { label: 'Täglich', perYear: 220 },
@@ -16,10 +16,50 @@
     jaehrlich: { label: 'Jährlich', perYear: 1 },
   };
 
+  // Fachbereiche – angelehnt an kpmg.com (Leistungsbereiche) plus interne Funktionen
   const DEPARTMENTS = [
-    'Audit', 'Tax', 'Consulting', 'Deal Advisory', 'Markets & Kommunikation',
-    'People (HR)', 'Finance', 'IT', 'Office Services',
+    'Audit', 'Tax', 'Consulting', 'Deal Advisory', 'Legal',
+    'Marketing Communications', 'Human Resources', 'IT', 'Finance',
+    'Property & Facility Management', 'Risk Management & Compliance',
   ];
+  const DEPARTMENT_ICONS = {
+    'Audit': 'file-check', 'Tax': 'receipt', 'Consulting': 'presentation', 'Deal Advisory': 'handshake', 'Legal': 'scale',
+    'Marketing Communications': 'radio-tower', 'Human Resources': 'users', 'IT': 'monitor', 'Finance': 'wallet',
+    'Property & Facility Management': 'building', 'Risk Management & Compliance': 'shield-check',
+  };
+
+  // Betroffenes Themengebiet – abhängig vom Fachbereich
+  const TOPICS = {
+    'Audit': ['Mandatsannahme', 'Prüfungsplanung', 'Prüfungsdokumentation', 'Qualitätssicherung', 'Mandantenkommunikation'],
+    'Tax': ['Steuererklärungen', 'Fristenmanagement', 'Mandantenkommunikation', 'Dokumentation', 'Tools & Vorlagen'],
+    'Consulting': ['Angebotserstellung', 'Projektstaffing', 'Projektmanagement', 'Wissensmanagement', 'Reporting'],
+    'Deal Advisory': ['Due Diligence', 'Datenräume', 'Reporting', 'Mandantenkommunikation'],
+    'Legal': ['Verträge', 'Freigaben', 'Compliance-Prüfung', 'Vorlagen'],
+    'Marketing Communications': ['Podcast', 'Website', 'Social Media', 'Whitepaper', 'Studien', 'Redaktion', 'Grafik', 'Events'],
+    'Human Resources': ['Recruiting', 'Onboarding', 'Urlaub & Abwesenheit', 'Weiterbildung', 'Personalentwicklung', 'Offboarding'],
+    'IT': ['Zugänge & Berechtigungen', 'Hardware', 'Software & Lizenzen', 'Support-Tickets', 'Datenschutz & Sicherheit'],
+    'Finance': ['Reisekosten', 'Rechnungen & Freigaben', 'Budget & Controlling', 'Zeiterfassung'],
+    'Property & Facility Management': ['Raumbuchung', 'Arbeitsplätze', 'Büromaterial', 'Gebäude & Technik'],
+    'Risk Management & Compliance': ['Unabhängigkeitsprüfung', 'Pflichtschulungen', 'Richtlinien', 'Meldewege'],
+  };
+  const topicsFor = (dept) => (TOPICS[dept] || []).concat('Andere');
+
+  // Art des Problems (Kategorie)
+  const PROBLEM_TYPES = [
+    'Freigaben & Genehmigungen', 'Medienbrüche (Papier, Excel, E-Mail)', 'Doppelte Datenerfassung',
+    'Abstimmung & Kommunikation', 'Unklare Zuständigkeit', 'Tools & Systeme', 'Informationen schwer zu finden', 'Andere',
+  ];
+  // Größtes Problem (Wirkung)
+  const PAINS = ['Zu umständlich', 'Ineffektiv', 'Zu langsam', 'Unübersichtlich', 'Fehleranfällig', 'Zu viele Beteiligte', 'Nicht nachvollziehbar'];
+
+  // Bezug zu einem KPMG-Kanal (nur bei Marketing Communications)
+  const REFERENCES = {
+    podcast: { label: 'KPMG-Podcast', icon: 'podcast' },
+    website: { label: 'kpmg.com Website', icon: 'globe' },
+    social: { label: 'Social Media (z. B. LinkedIn)', icon: 'share-2' },
+    publication: { label: 'Studie / Publikation', icon: 'book-open' },
+    intranet: { label: 'Intranet', icon: 'network' },
+  };
 
   // Anonyme Avatare: Tier-Icon (Lucide) + Farbe. "art" = passende Form von „Anonym…“.
   const ANIMALS = [
@@ -74,13 +114,14 @@
   ];
 
   // Reihenfolge = Ablauf im Tool. "stage" = welcher der 4 Bereiche gerade dran ist.
+  // Status eines Prozesses. stage = welcher der 4 Bereiche gerade dran ist. desc = Text für die Legende.
   const STATUSES = [
-    { id: 'gemeldet', label: 'Gemeldet', stage: 0 },
-    { id: 'analyse', label: 'In Analyse', stage: 1 },
-    { id: 'lab', label: 'Im Lab', stage: 2 },
-    { id: 'priorisiert', label: 'Priorisiert', stage: 3 },
-    { id: 'umsetzung', label: 'In Umsetzung', stage: 3 },
-    { id: 'umgesetzt', label: 'Umgesetzt', stage: 4 },
+    { id: 'gemeldet', label: 'Gemeldet', stage: 0, icon: 'inbox', area: 'Process Report', desc: 'Neu eingereicht. Andere können zustimmen und mitdiskutieren.' },
+    { id: 'analyse', label: 'In Analyse', stage: 1, icon: 'search', area: 'Process Mapping', desc: 'Der Ablauf wird Schritt für Schritt erfasst, Problemstellen werden markiert.' },
+    { id: 'lab', label: 'Im Lab', stage: 2, icon: 'flask-conical', area: 'Process Lab', desc: 'Es entstehen Verbesserungsvorschläge, die alle unterstützen können.' },
+    { id: 'priorisiert', label: 'Priorisiert', stage: 3, icon: 'list-ordered', area: 'Impact Tracker', desc: 'Ein Vorschlag ist ausgewählt und für die Umsetzung eingeplant.' },
+    { id: 'umsetzung', label: 'In Umsetzung', stage: 3, icon: 'loader', area: 'Impact Tracker', desc: 'Die Verbesserung wird eingeführt, z. B. als Pilot in einem Team.' },
+    { id: 'umgesetzt', label: 'Umgesetzt', stage: 4, icon: 'circle-check', area: 'Impact Tracker', desc: 'Fertig: Der neue Ablauf gilt, die Zeitersparnis zählt.' },
   ];
 
   const MARK_TYPES = {
@@ -126,6 +167,7 @@
     const reise = {
       id: uid(),
       title: 'Reisekostenabrechnung',
+      topic: 'Reisekosten', problemType: 'Medienbrüche (Papier, Excel, E-Mail)', pain: 'Zu umständlich', down: 2,
       department: 'Finance',
       description: 'Für jede Dienstreise muss ein Excel-Formular ausgefüllt, ausgedruckt, von zwei Führungskräften unterschrieben und per Hauspost an die Buchhaltung geschickt werden. Dort wird alles noch einmal abgetippt. Bis das Geld da ist, vergehen oft 6 Wochen.',
       frequency: 'monatlich',
@@ -202,7 +244,8 @@
     const urlaub = {
       id: uid(),
       title: 'Urlaubsantrag auf Papier',
-      department: 'People (HR)',
+      topic: 'Urlaub & Abwesenheit', problemType: 'Medienbrüche (Papier, Excel, E-Mail)', pain: 'Zu langsam', down: 1,
+      department: 'Human Resources',
       description: 'Urlaub wird per Papierformular beantragt. Wie viele Tage man noch hat, muss man per E-Mail bei HR erfragen. HR trägt alles zusätzlich in eine Excel-Liste ein.',
       frequency: 'monatlich',
       estimatedMinutes: 35,
@@ -240,7 +283,7 @@
     urlaub.proposals = [urlaubA];
     urlaub.impact = {
       chosenProposalId: urlaubA.id,
-      owner: 'People (HR)',
+      owner: 'Human Resources',
       dueDate: '2026-11-30',
       updates: [
         { id: uid(), text: 'Freigegeben, Funktion im Portal war schon vorhanden.', status: 'priorisiert', createdAt: daysAgo(90) },
@@ -252,7 +295,8 @@
     const material = {
       id: uid(),
       title: 'Büromaterial unter 50 € bestellen',
-      department: 'Office Services',
+      topic: 'Büromaterial', problemType: 'Freigaben & Genehmigungen', pain: 'Zu umständlich', down: 3,
+      department: 'Property & Facility Management',
       description: 'Auch für Kleinstbeträge braucht man drei Vergleichsangebote und eine Bestellanforderung im System. Für einen Packen Post-its dauert das eine Woche.',
       frequency: 'woechentlich',
       estimatedMinutes: 45,
@@ -270,7 +314,7 @@
         step('Wareneingang buchen', 'Lager', 5, { doppelarbeit: 2 }),
       ],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Office Services', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Property & Facility Management', dueDate: '', updates: [] },
     };
     material.proposals = [{
       id: uid(),
@@ -290,6 +334,7 @@
     const rechnung = {
       id: uid(),
       title: 'Rechnungsfreigabe',
+      topic: 'Rechnungen & Freigaben', problemType: 'Unklare Zuständigkeit', pain: 'Nicht nachvollziehbar', down: 1,
       department: 'Finance',
       description: 'Eingangsrechnungen gehen per E-Mail im Kreis, weil unklar ist, wer freigeben darf. Skonto verfällt regelmäßig.',
       frequency: 'woechentlich',
@@ -332,6 +377,7 @@
     const it = {
       id: uid(),
       title: 'IT-Zugänge für neue Mitarbeitende',
+      topic: 'Zugänge & Berechtigungen', problemType: 'Tools & Systeme', pain: 'Zu langsam', down: 0,
       department: 'IT',
       description: 'Neue Kolleg:innen sitzen am ersten Tag oft ohne Laptop und Zugänge da. Jeder Zugang (E-Mail, ERP, Laufwerke) muss einzeln per Ticket beantragt werden.',
       frequency: 'monatlich',
@@ -355,7 +401,8 @@
     const raum = {
       id: uid(),
       title: 'Meetingraum buchen',
-      department: 'Office Services',
+      topic: 'Raumbuchung', problemType: 'Tools & Systeme', pain: 'Unübersichtlich', down: 2,
+      department: 'Property & Facility Management',
       description: 'Räume werden über eine Excel-Liste auf dem Laufwerk gebucht. Oft ist die Datei gesperrt oder Räume sind doppelt belegt.',
       frequency: 'taeglich',
       estimatedMinutes: 6,
@@ -367,13 +414,14 @@
       comments: [],
       steps: [],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Office Services', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Property & Facility Management', dueDate: '', updates: [] },
     };
 
     const report = {
       id: uid(),
       title: 'Monatsreport Business Development',
-      department: 'Markets & Kommunikation',
+      topic: 'Redaktion', problemType: 'Doppelte Datenerfassung', pain: 'Ineffektiv', down: 1,
+      department: 'Marketing Communications',
       description: 'Zahlen werden jeden Monat aus dem CRM in Excel kopiert und dann in eine PowerPoint übertragen. Dauert einen halben Tag.',
       frequency: 'monatlich',
       estimatedMinutes: 240,
@@ -385,7 +433,7 @@
       comments: [],
       steps: [],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Markets & Kommunikation', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Marketing Communications', dueDate: '', updates: [] },
     };
 
     // Prozess, den Ophelia verbessern möchte. Die Schritte sind ANNAHMEN als Startpunkt
@@ -393,8 +441,9 @@
     const tmt = {
       id: uid(),
       title: 'Produktion einer TMT-Talk-Folge',
-      department: 'Markets & Kommunikation',
-      podcastId: 'tmt-talk',
+      topic: 'Podcast', problemType: 'Abstimmung & Kommunikation', pain: 'Zu viele Beteiligte', down: 1,
+      reference: { type: 'podcast', podcastId: 'tmt-talk', url: '' },
+      department: 'Marketing Communications',
       description: 'Von der Themenidee bis zur veröffentlichten Folge vergehen viele Wochen. Gäste-Termine, Freigaben und die Abstimmung zwischen Fachbereich und Kommunikation laufen über viele E-Mails. (Beispielmeldung – Schritte sind Annahmen und sollen im Mapping gemeinsam geprüft werden.)',
       frequency: 'monatlich',
       estimatedMinutes: 600,
@@ -417,13 +466,24 @@
         step('Veröffentlichung und Verbreitung', 'Kommunikation', 60),
       ],
       proposals: [],
-      impact: { chosenProposalId: null, owner: 'Markets & Kommunikation', dueDate: '', updates: [] },
+      impact: { chosenProposalId: null, owner: 'Marketing Communications', dueDate: '', updates: [] },
     };
 
     return {
       version: 1,
       role: 'mitarbeitende',
-      mine: { votes: {}, marks: {} },
+      mine: { votes: {}, marks: {}, reactions: {}, reports: [tmt.id], proposals: [], comments: [] },
+      // Was andere (anonym) zuletzt getan haben – für den Feed „Aktivität im Team“
+      activity: [
+        { id: uid(), type: 'up', animal: 'hase', processId: tmt.id, createdAt: daysAgo(0.1) },
+        { id: uid(), type: 'mark', animal: 'katze', processId: tmt.id, createdAt: daysAgo(0.3) },
+        { id: uid(), type: 'up', animal: 'vogel', processId: reise.id, createdAt: daysAgo(0.6) },
+        { id: uid(), type: 'down', animal: 'fisch', processId: raum.id, createdAt: daysAgo(0.9) },
+        { id: uid(), type: 'up', animal: 'hund', processId: material.id, createdAt: daysAgo(1.2) },
+        { id: uid(), type: 'support', animal: 'eichhoernchen', processId: material.id, createdAt: daysAgo(1.5) },
+        { id: uid(), type: 'up', animal: 'schnecke', processId: it.id, createdAt: daysAgo(2.2) },
+        { id: uid(), type: 'mark', animal: 'kaefer', processId: it.id, createdAt: daysAgo(3) },
+      ],
       processes: [tmt, reise, material, rechnung, it, raum, report, urlaub],
     };
   }
@@ -501,7 +561,7 @@
    */
   function priorities(processes) {
     const candidates = processes.filter((p) => p.proposals.length);
-    const votesOf = (p) => p.votes + (leadProposal(p) ? leadProposal(p).votes : 0);
+    const votesOf = (p) => Math.max(0, p.votes - (p.down || 0)) + (leadProposal(p) ? Math.max(0, leadProposal(p).votes - (leadProposal(p).down || 0)) : 0);
     const maxSaved = Math.max(1, ...candidates.map((p) => savedHours(p, leadProposal(p))));
     const maxVotes = Math.max(1, ...candidates.map(votesOf));
     const result = {};
@@ -539,7 +599,8 @@
   const podcast = (id) => PODCASTS.find((x) => x.id === id) || null;
 
   window.PD = {
-    FREQUENCIES, DEPARTMENTS, STATUSES, MARK_TYPES, EFFORTS, ANIMALS, AVATAR_COLORS, REACTIONS, PODCASTS,
+    FREQUENCIES, DEPARTMENTS, DEPARTMENT_ICONS, TOPICS, topicsFor, PROBLEM_TYPES, PAINS, REFERENCES,
+    STATUSES, MARK_TYPES, EFFORTS, ANIMALS, AVATAR_COLORS, REACTIONS, PODCASTS,
     findComment, podcast,
     uid, emptyMarks, load, save, reset,
     status, sumMinutes, currentMinutes, hoursPerYear, savedHours,

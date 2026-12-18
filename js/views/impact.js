@@ -1,4 +1,4 @@
-/* Prozess-Detox – 04 Impact Tracker: Priorisierung, Umsetzungs-Board, Verlauf */
+/* Prozess-Detox – Impact Tracker: Priorisierung, Umsetzungs-Board, Verlauf */
 (function () {
   'use strict';
 
@@ -8,7 +8,7 @@
 
   function list() {
     const { icon, esc, hours, pageHeader, kpi, statusChip, sectionHead, empty } = PD.ui;
-    const ps = PD.app.state.processes;
+    const ps = PD.app.inDept(PD.app.state.processes);
     const prios = PD.priorities(ps);
     const ranked = ps.filter((p) => prios[p.id] && p.status !== 'umgesetzt').sort((a, b) => prios[b.id].score - prios[a.id].score);
     const done = ps.filter((p) => p.status === 'umgesetzt');
@@ -16,8 +16,9 @@
     const potential = ranked.reduce((s, p) => s + prios[p.id].saved, 0);
 
     return `
-      ${pageHeader({ mod: 'impact', eyebrow: 'Schritt 4', title: 'Impact Tracker',
+      ${pageHeader({ mod: 'impact', eyebrow: 'Umsetzen', title: 'Impact Tracker',
         lead: 'Welche Ideen bringen am meisten? Die Reihenfolge ergibt sich aus gesparter Zeit, Zustimmung und Aufwand – nicht aus Bauchgefühl.' })}
+      ${PD.ui.listIntro()}
       ${PD.app.isLead() ? '' : `<div class="notice" style="margin-bottom:20px">${icon('info')}<p>${esc(ROLE_HINT)}</p></div>`}
       <div class="kpis">
         ${kpi({ ico: 'lightbulb', value: ps.filter((p) => p.proposals.length).length, label: 'mit Vorschlag' })}

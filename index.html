@@ -24,47 +24,55 @@
   <!-- Anwendung -->
   <div class="shell" id="shell" hidden>
 
-    <!-- Menüband links (Desktop/Tablet) -->
-    <aside class="sidebar" aria-label="Seitenleiste">
-      <a href="#/" class="brand" aria-label="Prozess-Detox – zur Übersicht">
-        <span data-logo="light"></span>
-        <span class="brand-text">Prozess-Detox<small>Innovationswerkzeug</small></span>
-      </a>
-      <a href="#/report/neu" class="btn btn-accent sidebar-cta" aria-label="Prozess melden">
-        <i data-lucide="plus" aria-hidden="true"></i><span class="btn-label">Prozess melden</span>
-      </a>
-      <nav aria-label="Hauptnavigation">
-        <p class="nav-group-label">Werkzeug</p>
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#/" data-nav="overview" title="Übersicht"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span class="nav-label">Übersicht</span></a></li>
-          <li><a class="nav-link nav-link--featured" href="#/report" data-nav="report" title="Process Report"><i data-lucide="megaphone" aria-hidden="true"></i><span class="nav-label">Process Report</span><span class="nav-tag">Start</span></a></li>
-          <li><a class="nav-link" href="#/mapping" data-nav="mapping" title="Process Mapping"><i data-lucide="workflow" aria-hidden="true"></i><span class="nav-label">Process Mapping</span></a></li>
-          <li><a class="nav-link" href="#/lab" data-nav="lab" title="Process Lab"><i data-lucide="flask-conical" aria-hidden="true"></i><span class="nav-label">Process Lab</span></a></li>
-          <li><a class="nav-link" href="#/impact" data-nav="impact" title="Impact Tracker"><i data-lucide="trending-up" aria-hidden="true"></i><span class="nav-label">Impact Tracker</span></a></li>
-        </ul>
-        <p class="nav-group-label" style="margin-top:20px">Wissen</p>
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#/podcasts" data-nav="podcasts" title="KPMG Podcasts"><i data-lucide="podcast" aria-hidden="true"></i><span class="nav-label">KPMG Podcasts</span></a></li>
-        </ul>
-      </nav>
-      <div class="sidebar-foot"><i data-lucide="shield-check" aria-hidden="true"></i><span>Du bist anonym unterwegs. Beiträge zeigen nur deinen Tier-Avatar.</span></div>
-    </aside>
-
     <div class="main-col">
-      <!-- Kopfzeile -->
-      <header class="topbar">
-        <a href="#/" class="brand topbar-brand" aria-label="Prozess-Detox – zur Übersicht"><span data-logo="dark"></span></a>
-        <div class="crumbs" aria-label="Aktuelle Seite"><span>Prozess-Detox</span><i data-lucide="chevron-right" aria-hidden="true"></i><strong id="crumb">Übersicht</strong></div>
-        <span class="spacer"></span>
-        <label class="role-switch">
-          <span>Ansicht</span>
-          <select id="role-select" aria-label="Ansicht wählen">
-            <option value="mitarbeitende">Mitarbeitende</option>
-            <option value="verantwortliche">Verantwortliche</option>
-          </select>
-        </label>
-        <div class="user-chip" id="user-chip"></div>
-        <button type="button" class="btn btn-ghost btn-icon" data-action="logout" aria-label="Abmelden" title="Abmelden"><i data-lucide="log-out" aria-hidden="true"></i></button>
+      <!-- Kopfbereich: obere Leiste + Navigation als Roadmap -->
+      <header class="appbar">
+        <div class="appbar-top">
+          <div class="appbar-inner">
+            <a href="#/" class="brand" aria-label="Prozess-Detox – zur Übersicht">
+              <span data-logo="light"></span>
+              <span class="brand-text">Prozess-Detox<small>Innovationswerkzeug</small></span>
+            </a>
+            <span class="spacer"></span>
+            <a class="btn btn-accent btn-sm top-cta" href="#/report/neu"><i data-lucide="plus" aria-hidden="true"></i>Prozess melden</a>
+            <label class="top-select" title="Fachbereich – filtert Übersicht und Meldungen">
+              <i data-lucide="building-2" aria-hidden="true"></i>
+              <span class="sr-only">Fachbereich auswählen</span>
+              <select id="dept-select"></select>
+            </label>
+            <label class="top-select top-select--role" title="Ansicht wechseln">
+              <i data-lucide="user-round-cog" aria-hidden="true"></i>
+              <span class="sr-only">Ansicht wählen</span>
+              <select id="role-select">
+                <option value="mitarbeitende">Mitarbeitende</option>
+                <option value="verantwortliche">Verantwortliche</option>
+              </select>
+            </label>
+            <div class="user-chip" id="user-chip"></div>
+            <button type="button" class="btn btn-icon btn-on-dark" data-action="logout" aria-label="Abmelden" title="Abmelden"><i data-lucide="log-out" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <nav class="roadnav" aria-label="Hauptnavigation">
+          <div class="appbar-inner">
+            <a class="roadnav-home" href="#/" data-nav="overview"><i data-lucide="house" aria-hidden="true"></i><span>Übersicht</span></a>
+            <ol class="roadnav-steps">
+              <li><a class="roadnav-step roadnav-step--featured" href="#/report" data-nav="report" data-mod="report">
+                <span class="roadnav-node"><i data-lucide="megaphone" aria-hidden="true"></i></span>
+                <span class="roadnav-text"><strong>Process Report</strong><small>Melden · hier starten</small></span></a></li>
+              <li><a class="roadnav-step" href="#/mapping" data-nav="mapping" data-mod="mapping">
+                <span class="roadnav-node"><i data-lucide="workflow" aria-hidden="true"></i></span>
+                <span class="roadnav-text"><strong>Process Mapping</strong><small>Kartieren</small></span></a></li>
+              <li><a class="roadnav-step" href="#/lab" data-nav="lab" data-mod="lab">
+                <span class="roadnav-node"><i data-lucide="flask-conical" aria-hidden="true"></i></span>
+                <span class="roadnav-text"><strong>Process Lab</strong><small>Verbessern</small></span></a></li>
+              <li><a class="roadnav-step" href="#/impact" data-nav="impact" data-mod="impact">
+                <span class="roadnav-node"><i data-lucide="trending-up" aria-hidden="true"></i></span>
+                <span class="roadnav-text"><strong>Impact Tracker</strong><small>Umsetzen</small></span></a></li>
+            </ol>
+            <a class="roadnav-mine" href="#/meine" data-nav="meine"><i data-lucide="folder-heart" aria-hidden="true"></i><span>Meine Prozesse</span><span class="badge" id="mine-count"></span></a>
+          </div>
+        </nav>
       </header>
 
       <main id="app" class="content" tabindex="-1"></main>
@@ -79,15 +87,16 @@
 
     <!-- Menüband unten (Handy) -->
     <nav class="bottom-nav" aria-label="Hauptnavigation (mobil)">
-      <a href="#/" data-nav="overview"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Übersicht</a>
+      <a href="#/" data-nav="overview"><i data-lucide="house" aria-hidden="true"></i>Start</a>
       <a href="#/mapping" data-nav="mapping"><i data-lucide="workflow" aria-hidden="true"></i>Mapping</a>
-      <a href="#/report" data-nav="report" class="bn-featured"><span class="bn-bubble"><i data-lucide="megaphone" aria-hidden="true"></i></span>Report</a>
       <a href="#/lab" data-nav="lab"><i data-lucide="flask-conical" aria-hidden="true"></i>Lab</a>
+      <a href="#/report" data-nav="report" class="bn-featured"><span class="bn-bubble"><i data-lucide="megaphone" aria-hidden="true"></i></span>Report</a>
       <a href="#/impact" data-nav="impact"><i data-lucide="trending-up" aria-hidden="true"></i>Impact</a>
+      <a href="#/meine" data-nav="meine"><i data-lucide="folder-heart" aria-hidden="true"></i>Meine</a>
     </nav>
   </div>
 
-  <!-- KI-Assistent Dexi -->
+  <!-- KI-Assistent -->
   <div id="assistant-root" hidden></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -103,6 +112,7 @@
   <script src="js/views/lab.js"></script>
   <script src="js/views/impact.js"></script>
   <script src="js/views/podcasts.js"></script>
+  <script src="js/views/mine.js"></script>
   <script src="js/actions.js"></script>
   <script src="js/assistant.js"></script>
   <script src="js/app.js"></script>

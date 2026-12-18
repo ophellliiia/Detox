@@ -49,7 +49,7 @@
 }
 
 /* ---------- Forum-Liste (Process Report) ---------- */
-.filters { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.filters { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-4); }
 @media (max-width: 860px) { .filters { grid-template-columns: 1fr 1fr; } .filters .search-wrap { grid-column: 1 / -1; } }
 .threads { display: grid; gap: var(--sp-3); }
 .thread-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); }
@@ -179,3 +179,74 @@ tr:first-child .rank { background: var(--c-blue); color: #fff; }
 .timeline .when { display: flex; gap: var(--sp-2); align-items: center; font-size: var(--fs-xs); color: var(--c-muted); margin-bottom: 4px; }
 details.explain { background: var(--c-subtle); border-radius: var(--radius-sm); padding: var(--sp-3) var(--sp-4); margin-top: var(--sp-4); font-size: var(--fs-sm); }
 details.explain summary { cursor: pointer; font-weight: var(--fw-semibold); color: var(--c-blue); }
+
+/* =========================================================
+   Neu: Startseite (Fachbereiche), Meine Prozesse, Lab-Hilfe
+   ========================================================= */
+.dept-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dept-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--c-border); background: #fff; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--c-dark); cursor: pointer;
+}
+.dept-chip .lucide { width: 16px; height: 16px; color: var(--c-blue); }
+.dept-chip .n { font-size: var(--fs-xs); font-weight: var(--fw-bold); background: var(--c-sky); color: var(--c-blue); border-radius: var(--radius-pill); padding: 1px 7px; }
+.dept-chip:hover { border-color: var(--c-blue); }
+.dept-chip.on { background: var(--c-blue); border-color: var(--c-blue); color: #fff; }
+.dept-chip.on .lucide { color: #fff; }
+.dept-chip.on .n { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+.mini-thread { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; border-bottom: 1px solid var(--c-border); }
+.mini-thread:last-child { border-bottom: 0; padding-bottom: 0; }
+.mini-title { font-weight: 700; color: var(--c-dark); text-decoration: none; display: block; margin-top: 6px; }
+.mini-thread .thumb { min-width: 48px; padding: 5px 8px; font-size: var(--fs-xs); }
+.row.tags { margin: 6px 0 4px; gap: 6px; }
+.problem-box { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.problem-box > div { flex: 1 1 200px; background: var(--c-bg); border-left: 4px solid var(--m-report); border-radius: var(--radius-sm); padding: 8px 12px; }
+.problem-box span { display: block; font-size: var(--fs-xs); color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: var(--fw-bold); }
+
+/* Meine Prozesse */
+.mine-card { display: flex; gap: var(--sp-4); justify-content: space-between; border-left: 4px solid var(--c-purple); }
+.mine-card h3 { margin: 8px 0 2px; }
+.mine-card h3 a { color: var(--c-dark); text-decoration: none; }
+.mine-card h3 a:hover { color: var(--c-purple); }
+.mine-card-main { flex: 1; min-width: 0; }
+.mine-update { display: flex; gap: 8px; align-items: flex-start; background: var(--c-sky); border-radius: var(--radius-sm); padding: 8px 12px; font-size: var(--fs-sm); margin: 10px 0 0; }
+.mine-update .lucide { width: 16px; height: 16px; color: var(--c-blue); flex: none; margin-top: 2px; }
+.mini-progress { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+.mini-progress li { width: 22px; height: 6px; border-radius: 3px; background: var(--c-border); }
+.mini-progress li.done { background: var(--c-success); }
+.mini-progress li.current { background: var(--c-purple); }
+.link-list { list-style: none; margin: 0; padding: 0; }
+.link-list li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-border); flex-wrap: wrap; }
+.link-list li:last-child { border-bottom: 0; }
+.link-list a { font-weight: var(--fw-semibold); }
+
+/* Process Lab: Kurzanleitung & Werkzeugkasten */
+.how-steps { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; counter-reset: how; }
+.how-steps li { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--c-border); border-top: 3px solid var(--mod); border-radius: var(--radius-md); padding: 12px; }
+.how-steps li > .lucide { width: 22px; height: 22px; color: var(--mod); flex: none; }
+.how-steps strong { display: block; font-size: var(--fs-sm); }
+.how-steps span { font-size: var(--fs-xs); color: var(--c-muted); }
+.lab-help { border-top: 4px solid var(--mod); }
+.small-head { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mod); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.small-head .lucide { width: 16px; height: 16px; }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.method { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--c-border); border-radius: var(--radius-md); background: #fff; }
+.method--hot { border-color: color-mix(in srgb, var(--mod) 45%, #fff); background: color-mix(in srgb, var(--mod) 5%, #fff); }
+.method-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--mod) 12%, #fff); color: var(--mod); flex: none; }
+.method-icon .lucide { width: 19px; height: 19px; }
+.method strong { font-size: var(--fs-sm); }
+.method p { margin: 2px 0 6px; font-size: var(--fs-sm); }
+.method small { display: flex; gap: 4px; color: var(--c-muted); font-size: var(--fs-xs); }
+.method small .lucide { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+.more-methods { margin-top: 10px; }
+.more-methods summary { cursor: pointer; font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--mod); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.more-methods summary .lucide { width: 15px; height: 15px; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 20px; }
+.checklist li { display: flex; gap: 8px; font-size: var(--fs-sm); align-items: flex-start; }
+.checklist .lucide { width: 17px; height: 17px; color: var(--mod); flex: none; margin-top: 2px; }
+@media (max-width: 720px) {
+  .mine-card { flex-direction: column; }
+  .mine-card-side .thumbs--vertical { flex-direction: row; }
+  .legend-list li { grid-template-columns: 1fr; gap: 4px; }
+}
